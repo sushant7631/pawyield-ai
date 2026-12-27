@@ -1,0 +1,113 @@
+{
+  "runtime_sec": 5.31,
+  "weights_size_bytes": 14595,
+  "data_sources": {
+    "adoption_model": "synthetic_petfinder_schema_local_verification",
+    "pawpularity_model": "synthetic_pawpularity_schema_local_verification",
+    "adoption_rows": 14993,
+    "pawpularity_rows": 9912
+  },
+  "model_1_cv": {
+    "dummy_majority": {
+      "roc_auc": 0.5,
+      "log_loss": 0.678,
+      "brier_score": 0.2425,
+      "calibration_ece": 0.0,
+      "top_decile_lift": 1.006
+    },
+    "heuristic_age_photo_health": {
+      "roc_auc": 0.615,
+      "log_loss": 0.7062,
+      "brier_score": 0.2562,
+      "calibration_ece": 0.154,
+      "top_decile_lift": 1.358
+    },
+    "logistic_l2": {
+      "roc_auc": 0.6617,
+      "log_loss": 0.6372,
+      "brier_score": 0.2236,
+      "calibration_ece": 0.008,
+      "top_decile_lift": 1.395
+    },
+    "compact_gbdt": {
+      "roc_auc": 0.6494,
+      "log_loss": 0.6469,
+      "brier_score": 0.2278,
+      "calibration_ece": 0.0334,
+      "top_decile_lift": 1.399
+    },
+    "blend_55lr_45gbdt": {
+      "roc_auc": 0.6616,
+      "log_loss": 0.6386,
+      "brier_score": 0.2241,
+      "calibration_ece": 0.0197,
+      "top_decile_lift": 1.4
+    }
+  },
+  "model_1_subgroups": {
+    "dogs": {
+      "count": 8118,
+      "actual_long_stay_rate": 0.6116,
+      "pred_mean_risk": 0.6039,
+      "roc_auc": 0.6571,
+      "brier_score": 0.2209
+    },
+    "cats": {
+      "count": 6875,
+      "actual_long_stay_rate": 0.5577,
+      "pred_mean_risk": 0.5677,
+      "roc_auc": 0.6617,
+      "brier_score": 0.2279
+    },
+    "young_under_12m": {
+      "count": 11190,
+      "actual_long_stay_rate": 0.55,
+      "pred_mean_risk": 0.5536,
+      "roc_auc": 0.6443,
+      "brier_score": 0.2318
+    },
+    "adult_senior_24m_plus": {
+      "count": 1521,
+      "actual_long_stay_rate": 0.76,
+      "pred_mean_risk": 0.7364,
+      "roc_auc": 0.5928,
+      "brier_score": 0.1795
+    },
+    "medical_needs": {
+      "count": 613,
+      "actual_long_stay_rate": 0.7357,
+      "pred_mean_risk": 0.6933,
+      "roc_auc": 0.6724,
+      "brier_score": 0.1827
+    },
+    "zero_photos": {
+      "count": 384,
+      "actual_long_stay_rate": 0.862,
+      "pred_mean_risk": 0.8109,
+      "roc_auc": 0.6562,
+      "brier_score": 0.1161
+    }
+  },
+  "model_2_cv": {
+    "dummy_mean": {
+      "rmse": 18.753,
+      "mae": 14.9797,
+      "r2": -0.0001
+    },
+    "ridge_l2": {
+      "rmse": 18.061,
+      "mae": 14.4718,
+      "r2": 0.0723
+    },
+    "compact_gbdt": {
+      "rmse": 18.1333,
+      "mae": 14.5063,
+      "r2": 0.0649
+    },
+    "blend_60ridge_40gbdt": {
+      "rmse": 18.0682,
+      "mae": 14.4687,
+      "r2": 0.0716
+    }
+  }
+}

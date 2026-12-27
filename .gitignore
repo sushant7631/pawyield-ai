@@ -1,0 +1,23 @@
+# Competition data must never be committed
+*.csv
+*.zip
+data/
+kaggle/
+petfinder-adoption-prediction/
+petfinder-pawpularity-score/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+kaggle.json
+
+# Build and local files
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+node_modules/
+.DS_Store
+live-screenshot-*.png
