@@ -58,7 +58,7 @@ node scripts/apply_kaggle_weights.mjs ~/Downloads/model-weights.json            
 - `tests/browser.mjs`, `tests/capture_screenshots.mjs` — dependency-free headless Chrome driver and screenshot capture
 - `docs/` — demo screenshots and `kaggle-run-guide.md` (beginner Kaggle run + refresh steps)
 - `scripts/apply_kaggle_weights.mjs` — validates and installs a Kaggle-trained `model-weights.json`, then refreshes tests, screenshots and local `gh-pages`
-- `scripts/publish_github_pages.sh` — creates/pushes `sushant7631/pawyield-ai` and enables GitHub Pages (`--dry-run` supported; needs `gh auth login`)
+- `scripts/publish_github_pages.sh` — creates/pushes `sushant7631/pawyield-ai` and enables GitHub Pages (dry run by default; real publish needs `--execute --confirm-push` and `gh auth login`)
 - `rules-and-rubric.md` — Verified official Kaggle rules, deadlines (UTC + AEDT), and 100-point rubric
 - `submission-pack.md` — Paste-ready ≤1,500-word Kaggle Writeup, ≤3-minute demo script and recording cue sheet, unit economics, and checklist
 
@@ -67,7 +67,7 @@ node scripts/apply_kaggle_weights.mjs ~/Downloads/model-weights.json            
 ```bash
 bash scripts/publish_github_pages.sh --dry-run   # shows every step, changes nothing
 gh auth login                                   # one-time, sign in as sushant7631
-bash scripts/publish_github_pages.sh             # creates the public repo if missing, pushes main + gh-pages, enables Pages
+bash scripts/publish_github_pages.sh --execute --confirm-push   # after approval: creates the public repo if missing, pushes main + gh-pages, enables Pages
 ```
 Expected live demo: https://sushant7631.github.io/pawyield-ai/
 

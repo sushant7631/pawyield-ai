@@ -2,8 +2,8 @@
 # PawYield AI — create the public GitHub repo and publish the app on GitHub Pages.
 #
 # Usage:
-#   bash scripts/publish_github_pages.sh --dry-run   # show every step, change nothing, no login needed
-#   bash scripts/publish_github_pages.sh             # real publish (needs: gh auth login, and Sushant's approval)
+#   bash scripts/publish_github_pages.sh             # dry run (default): show every step, change nothing, no login needed
+#   bash scripts/publish_github_pages.sh --execute --confirm-push   # real publish (needs: gh auth login, and Sushant's approval)
 #
 # Steps: check gh login -> rebuild local gh-pages -> create public repo sushant7631/pawyield-ai if missing
 #        -> push main and gh-pages -> enable GitHub Pages from gh-pages "/" -> print the live URL.
@@ -12,14 +12,25 @@ set -euo pipefail
 
 REPO="sushant7631/pawyield-ai"
 PAGES_URL="https://sushant7631.github.io/pawyield-ai/"
-DRY=0
+DRYFLAG=0; EXEC=0; CONFIRM=0
 for a in "$@"; do
   case "$a" in
-    --dry-run) DRY=1 ;;
+    --dry-run) DRYFLAG=1 ;;
+    --execute) EXEC=1 ;;
+    --confirm-push) CONFIRM=1 ;;
     -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
     *) echo "Unknown option: $a" >&2; exit 2 ;;
   esac
 done
+if [ "$EXEC" = 1 ] || [ "$CONFIRM" = 1 ]; then
+  if [ "$DRYFLAG" = 1 ] || [ "$EXEC" != 1 ] || [ "$CONFIRM" != 1 ]; then
+    echo "Refusing to publish: use exactly --execute --confirm-push after Sushant approves." >&2
+    exit 2
+  fi
+  DRY=0
+else
+  DRY=1
+fi
 
 cd "$(git rev-parse --show-toplevel)"
 
@@ -47,7 +58,7 @@ else
     say "  1. Run:  gh auth login"
     say "  2. Choose GitHub.com -> HTTPS -> Login with a web browser, and sign in as sushant7631."
     say "  3. Check with:  gh auth status"
-    say "  4. Re-run:  bash scripts/publish_github_pages.sh"
+    say "  4. Re-run:  bash scripts/publish_github_pages.sh --execute --confirm-push"
     exit 1
   fi
 fi

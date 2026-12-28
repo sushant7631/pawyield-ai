@@ -134,7 +134,7 @@ Publishing needs a GitHub login on this computer:
 ```bash
 gh auth login
 bash scripts/publish_github_pages.sh --dry-run
-bash scripts/publish_github_pages.sh
+bash scripts/publish_github_pages.sh --execute --confirm-push
 ```
 
 The last command creates the public repo `sushant7631/pawyield-ai` if it does not exist, pushes `main` and `gh-pages`, turns on GitHub Pages, and prints:
