@@ -31,3 +31,8 @@ node_modules/
 live-screenshot-*.png
 pawyield-shelter-action-plan.*
 *.log
+
+# Local backups made by scripts/apply_kaggle_weights.mjs
+backups/
+metrics-summary.txt
+model-weights.backup*.json

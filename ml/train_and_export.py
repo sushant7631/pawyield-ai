@@ -32,29 +32,101 @@ ML_DIR = ROOT / "ml"
 # 1. Data Loading (Official Kaggle input if present, else documented synthetic)
 # ---------------------------------------------------------------------------
 
+def _csv_columns(path: Path) -> List[str]:
+    """Header column names (BOM-safe), lower-cased for robust matching."""
+    try:
+        with path.open(encoding="utf-8-sig", errors="ignore") as fh:
+            header = fh.readline()
+    except OSError:
+        return []
+    return [c.strip().strip('"').lower() for c in header.rstrip("\r\n").split(",")]
+
+
+def _data_roots() -> List[Path]:
+    """Search roots, in priority order. PAWYIELD_DATA_DIR lets a local copy be used explicitly."""
+    roots: List[Path] = []
+    env_dir = os.environ.get("PAWYIELD_DATA_DIR", "").strip()
+    if env_dir:
+        roots.append(Path(env_dir))
+    roots.append(Path("/kaggle/input"))
+    return [r for r in roots if r.exists()]
+
+
 def detect_kaggle_paths() -> Tuple[Path | None, Path | None]:
-    candidates_adopt = [
-        Path("/kaggle/input/petfinder-ai-fur-good/petfinder-adoption-prediction/train/train.csv"),
-        Path("/kaggle/input/petfinder-adoption-prediction/train/train.csv"),
+    """
+    Locate the Adoption Prediction and Pawpularity starter train CSVs.
+
+    Tries well-known mount points first (including the competition slug
+    petfinder-ai-fur-good, the original starter slugs, and the
+    /kaggle/input/competitions/<slug>/ layout), then falls back to a recursive
+    glob of every *.csv under the input root, identifying each file by its
+    header columns (AdoptionSpeed vs Pawpularity) rather than by folder name.
+    """
+    roots = _data_roots()
+    adopt_rel = [
+        "petfinder-ai-fur-good/petfinder-adoption-prediction/train/train.csv",
+        "competitions/petfinder-ai-fur-good/petfinder-adoption-prediction/train/train.csv",
+        "petfinder-adoption-prediction/train/train.csv",
+        "competitions/petfinder-adoption-prediction/train/train.csv",
+        "petfinder-ai-fur-good/train/train.csv",
+        "petfinder-adoption-prediction/train.csv",
     ]
-    candidates_paw = [
-        Path("/kaggle/input/petfinder-ai-fur-good/petfinder-pawpularity-score/train.csv"),
-        Path("/kaggle/input/petfinder-pawpularity-score/train.csv"),
+    paw_rel = [
+        "petfinder-ai-fur-good/petfinder-pawpularity-score/train.csv",
+        "competitions/petfinder-ai-fur-good/petfinder-pawpularity-score/train.csv",
+        "petfinder-pawpularity-score/train.csv",
+        "competitions/petfinder-pawpularity-score/train.csv",
+        "petfinder-ai-fur-good/petfinder-pawpularity-score/train/train.csv",
     ]
-    adopt = next((p for p in candidates_adopt if p.exists()), None)
-    paw = next((p for p in candidates_paw if p.exists()), None)
-    # Kaggle sometimes mounts competitions under /kaggle/input/competitions/<slug>/.
-    kaggle_input = Path("/kaggle/input")
-    if kaggle_input.exists() and (adopt is None or paw is None):
-        for csv in kaggle_input.rglob("train.csv"):
-            header = csv.open(encoding="utf-8", errors="ignore").readline()
-            if adopt is None and "AdoptionSpeed" in header:
+    adopt = next((r / rel for r in roots for rel in adopt_rel
+                  if (r / rel).is_file() and "adoptionspeed" in _csv_columns(r / rel)), None)
+    paw = next((r / rel for r in roots for rel in paw_rel
+                if (r / rel).is_file() and "pawpularity" in _csv_columns(r / rel)), None)
+
+    if adopt is None or paw is None:
+        found: List[Path] = []
+        for r in roots:
+            try:
+                found.extend(sorted(c for c in r.rglob("*.csv") if c.is_file()))
+            except OSError:
+                continue
+        # Prefer files that look like training splits, then shallower paths.
+        found.sort(key=lambda c: (0 if "train" in c.name.lower() else 1, len(c.parts), str(c)))
+        for csv in found:
+            name = csv.name.lower()
+            if name.startswith(("test", "sample_submission", "submission")):
+                continue
+            cols = _csv_columns(csv)
+            if adopt is None and "adoptionspeed" in cols and "type" in cols:
                 adopt = csv
-            elif paw is None and "Pawpularity" in header:
+            elif paw is None and "pawpularity" in cols and "blur" in cols:
                 paw = csv
-    if kaggle_input.exists() and (adopt is None or paw is None):
-        raise FileNotFoundError("Attach the petfinder-ai-fur-good competition data to this notebook before running.")
+
+    explicit = bool(os.environ.get("PAWYIELD_DATA_DIR", "").strip())
+    if (Path("/kaggle/input").exists() or explicit) and (adopt is None or paw is None):
+        missing = [n for n, v in (("Adoption Prediction train.csv", adopt), ("Pawpularity train.csv", paw)) if v is None]
+        listing = []
+        for r in roots:
+            listing.extend(str(c) for c in sorted(r.rglob("*"))[:60])
+        raise FileNotFoundError(
+            "Could not find: " + ", ".join(missing) + ". Attach the petfinder-ai-fur-good competition data "
+            "(Add Input -> Competitions -> PetFinder.my - AI Fur Good) and accept the competition rules first. "
+            "Files seen under the input folder: " + ("; ".join(listing) if listing else "(none)")
+        )
     return adopt, paw
+
+
+def resolve_output_dir() -> Path:
+    """
+    /kaggle/working on Kaggle (so the download is /kaggle/working/model-weights.json),
+    PAWYIELD_OUTPUT_DIR if set, otherwise the repository root's app/ folder is used by main().
+    """
+    env_out = os.environ.get("PAWYIELD_OUTPUT_DIR", "").strip()
+    if env_out:
+        return Path(env_out)
+    if Path("/kaggle/working").is_dir():
+        return Path("/kaggle/working")
+    return APP_DIR
 
 
 def generate_synthetic_adoption_data(n: int = 14993, seed: int = SEED) -> pd.DataFrame:
@@ -189,6 +261,30 @@ def generate_synthetic_pawpularity_data(n: int = 9912, seed: int = SEED + 1) -> 
         + rng.normal(0.0, 18.2, size=n)
     )
     df["Pawpularity"] = np.clip(np.round(score), 1, 100).astype(float)
+    return df
+
+
+ADOPT_REQUIRED = [
+    "Type", "Age", "Breed1", "Breed2", "MaturitySize", "FurLength", "Vaccinated", "Dewormed",
+    "Sterilized", "Health", "Quantity", "Fee", "PhotoAmt", "VideoAmt", "Description", "AdoptionSpeed",
+]
+
+
+def read_competition_csv(path: Path) -> pd.DataFrame:
+    return pd.read_csv(path, encoding="utf-8-sig", low_memory=False)
+
+
+def normalise_columns(df: pd.DataFrame, required: List[str], label: str) -> pd.DataFrame:
+    """Strip whitespace/BOM from headers and match required names case-insensitively."""
+    df = df.copy()
+    df.columns = [str(c).replace("\ufeff", "").strip() for c in df.columns]
+    lower = {c.lower(): c for c in df.columns}
+    rename = {lower[r.lower()]: r for r in required if r not in df.columns and r.lower() in lower}
+    if rename:
+        df = df.rename(columns=rename)
+    missing = [r for r in required if r not in df.columns]
+    if missing:
+        raise ValueError(f"{label} is missing expected columns {missing}. Found: {list(df.columns)}")
     return df
 
 
@@ -481,6 +577,22 @@ def roc_auc_score_np(y_true: np.ndarray, y_score: np.ndarray) -> float:
     return float((ranks[y_sorted == 1].sum() - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg))
 
 
+def quadratic_weighted_kappa_np(y_true: np.ndarray, y_pred: np.ndarray, n_classes: int) -> float:
+    """Quadratic weighted kappa between two ordinal label arrays in 0..n_classes-1."""
+    y_true = np.asarray(y_true, dtype=int)
+    y_pred = np.asarray(y_pred, dtype=int)
+    O = np.zeros((n_classes, n_classes), dtype=float)
+    for a, b in zip(y_true, y_pred):
+        O[a, b] += 1.0
+    idx = np.arange(n_classes)
+    W = (idx[:, None] - idx[None, :]) ** 2 / float(max(1, (n_classes - 1) ** 2))
+    E = np.outer(O.sum(axis=1), O.sum(axis=0)) / max(O.sum(), 1.0)
+    denom = float((W * E).sum())
+    if denom <= 0:
+        return 0.0
+    return float(1.0 - (W * O).sum() / denom)
+
+
 def log_loss_np(y_true: np.ndarray, y_prob: np.ndarray) -> float:
     p = np.clip(y_prob, 1e-7, 1 - 1e-7)
     return float(-np.mean(y_true * np.log(p) + (1 - y_true) * np.log(1 - p)))
@@ -544,6 +656,83 @@ def kfold_indices(n: int, k: int = 5, seed: int = SEED) -> List[Tuple[np.ndarray
     return [(np.setdiff1d(idx, splits[i], assume_unique=True), splits[i]) for i in range(k)]
 
 
+def grouped_stratified_kfold_indices(y: np.ndarray, groups: np.ndarray, k: int = 5, seed: int = SEED) -> List[Tuple[np.ndarray, np.ndarray]]:
+    """
+    Rescuer-disjoint stratified folds: every listing from the same rescuer stays in one fold,
+    so validation never scores a rescuer the model has already seen (no group leakage).
+    Greedy assignment of groups (largest first, seeded tie-break) to the fold with the
+    lowest current load, balancing both classes.
+    """
+    rng = np.random.default_rng(seed)
+    groups = np.asarray(groups).astype(str)
+    uniq, inv = np.unique(groups, return_inverse=True)
+    g_pos = np.bincount(inv, weights=(y == 1).astype(float), minlength=len(uniq))
+    g_neg = np.bincount(inv, weights=(y == 0).astype(float), minlength=len(uniq))
+    order = np.lexsort((rng.random(len(uniq)), -(g_pos + g_neg)))
+    fold_pos = np.zeros(k)
+    fold_neg = np.zeros(k)
+    fold_of_group = np.zeros(len(uniq), dtype=int)
+    tot_pos = max(g_pos.sum(), 1.0)
+    tot_neg = max(g_neg.sum(), 1.0)
+    for g in order:
+        load = fold_pos / tot_pos + fold_neg / tot_neg
+        f = int(np.argmin(load + rng.random(k) * 1e-9))
+        fold_of_group[g] = f
+        fold_pos[f] += g_pos[g]
+        fold_neg[f] += g_neg[g]
+    row_fold = fold_of_group[inv]
+    folds = []
+    for i in range(k):
+        va = np.where(row_fold == i)[0]
+        tr = np.where(row_fold != i)[0]
+        folds.append((tr, va))
+    return folds
+
+
+def grouped_kfold_indices(n: int, groups: np.ndarray, k: int = 5, seed: int = SEED) -> List[Tuple[np.ndarray, np.ndarray]]:
+    rng = np.random.default_rng(seed)
+    groups = np.asarray(groups).astype(str)
+    uniq, inv = np.unique(groups, return_inverse=True)
+    sizes = np.bincount(inv, minlength=len(uniq)).astype(float)
+    order = np.lexsort((rng.random(len(uniq)), -sizes))
+    load = np.zeros(k)
+    fold_of_group = np.zeros(len(uniq), dtype=int)
+    for g in order:
+        f = int(np.argmin(load + rng.random(k) * 1e-9))
+        fold_of_group[g] = f
+        load[f] += sizes[g]
+    row_fold = fold_of_group[inv]
+    return [(np.where(row_fold != i)[0], np.where(row_fold == i)[0]) for i in range(k)]
+
+
+def assert_folds_leakage_free(folds: List[Tuple[np.ndarray, np.ndarray]], n: int, groups: np.ndarray | None) -> Dict[str, Any]:
+    seen = np.zeros(n, dtype=int)
+    shared_groups = 0
+    for tr, va in folds:
+        assert len(np.intersect1d(tr, va)) == 0, "train/validation overlap"
+        seen[va] += 1
+        if groups is not None:
+            g = np.asarray(groups).astype(str)
+            shared_groups += len(set(g[tr]) & set(g[va]))
+    assert (seen == 1).all(), "every row must be validated exactly once"
+    assert shared_groups == 0, "a group appears in both train and validation"
+    return {
+        "rows_validated_once": True,
+        "train_validation_overlap": 0,
+        "groups_shared_between_train_and_validation": int(shared_groups) if groups is not None else None,
+    }
+
+
+def _group_column(df: pd.DataFrame, candidates: List[str]) -> Tuple[np.ndarray | None, str | None]:
+    for c in candidates:
+        if c in df.columns:
+            vals = df[c].fillna("").astype(str).str.strip()
+            if (vals != "").mean() > 0.5 and vals.nunique() >= 10:
+                vals = vals.where(vals != "", pd.Series([f"__missing_{i}" for i in range(len(vals))], index=vals.index))
+                return vals.to_numpy(), c
+    return None, None
+
+
 # ---------------------------------------------------------------------------
 # 5. Main Training, 5-Fold CV, Subgroup Analysis & Export
 # ---------------------------------------------------------------------------
@@ -553,29 +742,44 @@ def main() -> None:
     adopt_path, paw_path = detect_kaggle_paths()
 
     if adopt_path is not None:
-        adopt_df = pd.read_csv(adopt_path)
+        adopt_df = read_competition_csv(adopt_path)
         adopt_source = f"official_kaggle:{adopt_path}"
     else:
         adopt_df = generate_synthetic_adoption_data(14993, SEED)
         adopt_source = "synthetic_petfinder_schema_local_verification"
 
     if paw_path is not None:
-        paw_df = pd.read_csv(paw_path)
+        paw_df = read_competition_csv(paw_path)
         paw_source = f"official_kaggle:{paw_path}"
     else:
         paw_df = generate_synthetic_pawpularity_data(9912, SEED + 1)
         paw_source = "synthetic_pawpularity_schema_local_verification"
 
+    adopt_df = normalise_columns(adopt_df, ADOPT_REQUIRED, "Adoption Prediction train.csv")
+    paw_df = normalise_columns(paw_df, PAW_FLAG_COLS + ["Pawpularity"], "Pawpularity train.csv")
+    print(f"Adoption data:   {adopt_source} ({len(adopt_df):,} rows)")
+    print(f"Pawpularity data: {paw_source} ({len(paw_df):,} rows)")
+
     # --- Task 1: Long-Stay Risk (AdoptionSpeed >= 3) ---
     X_adopt = extract_adoption_features(adopt_df)
     y_adopt = (pd.to_numeric(adopt_df["AdoptionSpeed"], errors="coerce").fillna(2).to_numpy() >= 3).astype(int)
 
-    folds_a = stratified_kfold_indices(y_adopt, k=5, seed=SEED)
+    groups_a, group_col_a = _group_column(adopt_df, ["RescuerID"])
+    if groups_a is not None:
+        folds_a = grouped_stratified_kfold_indices(y_adopt, groups_a, k=5, seed=SEED)
+        cv_scheme_a = f"5-fold rescuer-disjoint CV grouped by {group_col_a} (seed {SEED})"
+    else:
+        folds_a = stratified_kfold_indices(y_adopt, k=5, seed=SEED)
+        cv_scheme_a = f"5-fold stratified row CV (seed {SEED}); no RescuerID column available"
+    leak_a = assert_folds_leakage_free(folds_a, len(y_adopt), groups_a)
+    print("Model 1 CV scheme:", cv_scheme_a)
     oof_dummy = np.zeros(len(y_adopt))
     oof_heur = np.zeros(len(y_adopt))
     oof_lr = np.zeros(len(y_adopt))
     oof_gbdt = np.zeros(len(y_adopt))
     oof_ens = np.zeros(len(y_adopt))
+    oof_speed = np.full(len(y_adopt), -1, dtype=int)
+    speed_adopt = pd.to_numeric(adopt_df["AdoptionSpeed"], errors="coerce").fillna(2).clip(0, 4).astype(int).to_numpy()
 
     for tr, va in folds_a:
         oof_dummy[va] = y_adopt[tr].mean()
@@ -591,6 +795,14 @@ def main() -> None:
         p_gb = gbdt.predict(X_adopt[va])
         oof_gbdt[va] = p_gb
         oof_ens[va] = 0.55 * p_lr + 0.45 * p_gb
+        # Ordinal view: rank validation pets by predicted risk and assign AdoptionSpeed 0-4
+        # using the training fold's speed proportions (thresholds learned on train only).
+        train_props = np.array([(speed_adopt[tr] == s).mean() for s in range(5)])
+        cuts = np.cumsum(train_props)[:-1]
+        p_tr = 0.55 * predict_logistic(X_adopt[tr], coef, b, mu, sd) + 0.45 * gbdt.predict(X_adopt[tr])
+        thr = np.quantile(p_tr, cuts)
+        oof_speed[va] = np.searchsorted(thr, oof_ens[va], side="right")
+
 
     def cls_metrics(y_t: np.ndarray, y_p: np.ndarray) -> Dict[str, float]:
         return {
@@ -599,6 +811,8 @@ def main() -> None:
             "brier_score": round(brier_score_np(y_t, y_p), 4),
             "calibration_ece": round(ece_score_np(y_t, y_p), 4),
             "top_decile_lift": round(top_decile_lift(y_t, y_p), 3),
+            # Binary QWK of (predicted risk >= 0.5) vs the long-stay label.
+            "qwk_binary_at_0_5": round(quadratic_weighted_kappa_np(y_t, (y_p >= 0.5).astype(int), 2), 4),
         }
 
     adopt_cv = {
@@ -609,12 +823,14 @@ def main() -> None:
         "blend_55lr_45gbdt": cls_metrics(y_adopt, oof_ens),
     }
 
+    ordinal_qwk = round(quadratic_weighted_kappa_np(speed_adopt, oof_speed, 5), 4)
+
     # Subgroup / Error Analysis for Model 1
     subgroups = {
         "dogs": X_adopt[:, 0] == 1,
         "cats": X_adopt[:, 0] == 0,
-        "young_under_12m": adopt_df["Age"].to_numpy() < 12,
-        "adult_senior_24m_plus": adopt_df["Age"].to_numpy() >= 24,
+        "young_under_12m": pd.to_numeric(adopt_df["Age"], errors="coerce").fillna(12).to_numpy() < 12,
+        "adult_senior_24m_plus": pd.to_numeric(adopt_df["Age"], errors="coerce").fillna(12).to_numpy() >= 24,
         "medical_needs": X_adopt[:, 9] == 1,
         "zero_photos": X_adopt[:, 15] == 1,
     }
@@ -637,7 +853,18 @@ def main() -> None:
     X_paw = extract_paw_features(paw_df)
     y_paw = pd.to_numeric(paw_df["Pawpularity"], errors="coerce").fillna(38.0).to_numpy(dtype=float)
 
-    folds_p = kfold_indices(len(y_paw), k=5, seed=SEED + 1)
+    groups_p, group_col_p = _group_column(paw_df, ["RescuerID", "Id"])
+    # Pawpularity rows are individual photos; group by Id only if Ids repeat (duplicates).
+    if group_col_p == "Id" and paw_df["Id"].nunique() == len(paw_df):
+        groups_p, group_col_p = None, None
+    if groups_p is not None:
+        folds_p = grouped_kfold_indices(len(y_paw), groups_p, k=5, seed=SEED + 1)
+        cv_scheme_p = f"5-fold group CV grouped by {group_col_p} (seed {SEED + 1})"
+    else:
+        folds_p = kfold_indices(len(y_paw), k=5, seed=SEED + 1)
+        cv_scheme_p = f"5-fold shuffled row CV (seed {SEED + 1})"
+    leak_p = assert_folds_leakage_free(folds_p, len(y_paw), groups_p)
+    print("Model 2 CV scheme:", cv_scheme_p)
     oof_p_dummy = np.zeros(len(y_paw))
     oof_p_ridge = np.zeros(len(y_paw))
     oof_p_gbdt = np.zeros(len(y_paw))
@@ -712,6 +939,13 @@ def main() -> None:
             "adoption_rows": int(len(adopt_df)),
             "pawpularity_rows": int(len(paw_df)),
         },
+        "cv_scheme": {
+            "model_1_long_stay": cv_scheme_a,
+            "model_2_pawpularity": cv_scheme_p,
+            "leakage_audit_model_1": leak_a,
+            "leakage_audit_model_2": leak_p,
+        },
+        "ordinal_adoption_speed_qwk_5fold": ordinal_qwk,
         "model_1_long_stay": {
             "blend_weights": {"logistic": 0.55, "gbdt": 0.45},
             "features": ADOPT_FEATURES,
@@ -742,26 +976,69 @@ def main() -> None:
         },
     }
 
-    APP_DIR.mkdir(parents=True, exist_ok=True)
-    ML_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir = resolve_output_dir()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if out_dir == APP_DIR:
+        ML_DIR.mkdir(parents=True, exist_ok=True)
 
-    weights_path = APP_DIR / "model-weights.json"
+    weights_path = out_dir / "model-weights.json"
     weights_path.write_text(json.dumps(weights_payload, separators=(",", ":")), encoding="utf-8")
 
-    report_path = ML_DIR / "validation-report.json"
+    report_path = (ML_DIR / "validation-report.json") if out_dir == APP_DIR else (out_dir / "validation-report.json")
     report = {
         "runtime_sec": round(time.time() - t0, 2),
         "weights_size_bytes": weights_path.stat().st_size,
         "data_sources": weights_payload["data_sources"],
         "model_1_cv": adopt_cv,
         "model_1_subgroups": adopt_subgroups,
+        "model_1_ordinal_adoption_speed_qwk": ordinal_qwk,
         "model_2_cv": paw_cv,
+        "cv_scheme": weights_payload["cv_scheme"],
     }
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     print(f"DONE in {report['runtime_sec']}s | model-weights.json = {report['weights_size_bytes']:,} bytes")
+    print(f"Saved weights to: {weights_path}")
+    print(f"Saved report to:  {report_path}")
     print("Model 1 (Long-Stay Risk) 5-fold CV:", json.dumps(adopt_cv, indent=2))
     print("Model 2 (Pawpularity) 5-fold CV:", json.dumps(paw_cv, indent=2))
+
+    b1 = adopt_cv["blend_55lr_45gbdt"]
+    b2 = paw_cv["blend_60ridge_40gbdt"]
+    official = adopt_source.startswith("official_kaggle") and paw_source.startswith("official_kaggle")
+    lines = [
+        "=" * 72,
+        "PAWYIELD AI — METRICS SUMMARY (copy the block below into submission-pack.md)",
+        "=" * 72,
+        f"Data: {'OFFICIAL KAGGLE COMPETITION DATA' if official else 'SYNTHETIC LOCAL VERIFICATION DATA — NOT Kaggle results, do not paste as real metrics'}",
+        f"Adoption rows: {len(adopt_df):,} | Pawpularity rows: {len(paw_df):,}",
+        f"Model 1 CV: {cv_scheme_a}",
+        f"Model 2 CV: {cv_scheme_p}",
+        "",
+        "Model 1 — Long-Stay Risk (AdoptionSpeed >= 3), PawYield blend 55% LR + 45% GBDT:",
+        f"  ROC-AUC {b1['roc_auc']:.4f} | Log-loss {b1['log_loss']:.4f} | Brier {b1['brier_score']:.4f} | "
+        f"Calibration ECE {b1['calibration_ece']:.4f} | Top-10% lift {b1['top_decile_lift']:.3f}x",
+        f"  Binary QWK (risk >= 0.5 vs long-stay label) {b1['qwk_binary_at_0_5']:.4f}",
+        f"  Ordinal QWK (AdoptionSpeed 0-4, thresholds from training folds) {ordinal_qwk:.4f}",
+        f"  Dummy majority: ROC-AUC {adopt_cv['dummy_majority']['roc_auc']:.4f}, Brier {adopt_cv['dummy_majority']['brier_score']:.4f}",
+        f"  Heuristic baseline: ROC-AUC {adopt_cv['heuristic_age_photo_health']['roc_auc']:.4f}, "
+        f"ECE {adopt_cv['heuristic_age_photo_health']['calibration_ece']:.4f}",
+        "",
+        "Model 2 — Photo Appeal (Pawpularity), blend 60% Ridge + 40% GBDT:",
+        f"  RMSE {b2['rmse']:.4f} | MAE {b2['mae']:.4f} | R2 {b2['r2']:.4f} "
+        f"(dummy mean RMSE {paw_cv['dummy_mean']['rmse']:.4f})",
+        "",
+        "Subgroups (Model 1, out-of-fold):",
+    ]
+    for name, sg in adopt_subgroups.items():
+        lines.append(
+            f"  {name}: n={sg['count']:,}, actual {sg['actual_long_stay_rate']:.4f}, "
+            f"predicted {sg['pred_mean_risk']:.4f}, ROC-AUC {sg['roc_auc']:.4f}"
+        )
+    lines += ["", f"Download this file: {weights_path}", "=" * 72]
+    summary = "\n".join(lines)
+    print(summary)
+    (out_dir / "metrics-summary.txt").write_text(summary + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
