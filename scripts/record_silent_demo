@@ -1,0 +1,481 @@
+#!/usr/bin/env node
+/**
+ * PawYield AI — record a SILENT screen walkthrough of the demo with headless Chrome.
+ *
+ * Follows the 15-shot cue sheet in submission-pack.md section 2A (about 2:40, always under 3:00).
+ * Adds burned-in, timed captions that match the narration script (docs/narration-script-final.md),
+ * a drawn address bar showing the real URL (headless Chrome has no browser chrome), a visible
+ * pointer, and "opened file" views of the downloaded certificate, PawBoost card and CSV.
+ * No audio is recorded or generated. Nothing is uploaded.
+ *
+ * Usage:
+ *   node scripts/record_silent_demo [--url URL] [--out FILE.mp4] [--photo FILE] [--no-captions]
+ *                                  [--speed FACTOR] [--srt FILE.srt]
+ * Defaults:
+ *   --url   https://sushant7631.github.io/pawyield-ai/
+ *   --out   /workspace/petfinder-media/pawyield-demo-silent.mp4
+ *   --photo /workspace/petfinder-media/demo-pet-photo.png (self-made cartoon pet; used for shot 10)
+ *   --srt   <out without .mp4>.srt
+ * Re-run it after the real Kaggle weights are deployed; the captions then describe the official-data banner.
+ * Needs: Node 22+, Google Chrome/Chromium (CHROME_PATH to override), ffmpeg + ffprobe.
+ */
+import { spawn, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const opt = (name, def) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : def; };
+if (args.includes("-h") || args.includes("--help")) {
+  console.log("Usage: node scripts/record_silent_demo [--url URL] [--out FILE.mp4] [--photo FILE] [--no-captions] [--speed FACTOR] [--srt FILE.srt]");
+  process.exit(0);
+}
+const URL_ = opt("--url", "https://sushant7631.github.io/pawyield-ai/");
+const OUT = path.resolve(opt("--out", "/workspace/petfinder-media/pawyield-demo-silent.mp4"));
+const PHOTO = path.resolve(opt("--photo", "/workspace/petfinder-media/demo-pet-photo.png"));
+const CAPTIONS = !args.includes("--no-captions");
+const SPEED = Number(opt("--speed", "1"));
+const SRT = path.resolve(opt("--srt", OUT.replace(/\.mp4$/i, "") + ".srt"));
+const FPS = 30;
+const W = 1920, PAGE_H = 1036, BAR_H = 44, H = PAGE_H + BAR_H;
+const TOTAL = 160; // seconds on the cue-sheet clock
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const die = (m) => { console.error("ERROR: " + m); process.exit(1); };
+
+function findChrome() {
+  return [process.env.CHROME_PATH, "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].filter(Boolean).find((p) => fs.existsSync(p)) || null;
+}
+for (const bin of ["ffmpeg", "ffprobe"]) if (spawnSync(bin, ["-version"], { stdio: "ignore" }).status !== 0) die(bin + " is required");
+if (!findChrome()) die("Chrome not found. Set CHROME_PATH.");
+if (!fs.existsSync(PHOTO)) die("Photo for shot 10 not found: " + PHOTO);
+
+// ---------- Captions (cue-sheet clock, seconds). Text matches docs/narration-script-final.md. ----------
+const CAPTIONS_LIST = [
+  [0.0, 4.0, "Hi, I'm Sushant, a retail planner from Sydney."],
+  [4.0, 8.0, "This is PawYield AI, a shelter fundraising planner that runs in the browser."],
+  [8.0, 12.0, "Shelters on PetFinder.my have a funding problem, not only an adoption problem."],
+  [12.0, 16.5, "Older and injured pets can stay longer, while a generic donate button\ndoesn't say which animal needs help."],
+  [16.5, 20.0, "The labels switch between English, Bahasa Melayu and Chinese."],
+  [20.0, 26.0, "Model 1 scores Kopi, an older injured mixed-breed dog with one photo."],
+  [26.0, 32.0, "You see the long-stay risk, the urgency tier,\nthe estimated care days and the reasons behind the score."],
+  [32.0, 38.5, "Watch the browser. I change Kopi's age to three, then the photo count to six."],
+  [38.5, 45.0, "The risk and the care gap update straight away, with no server call."],
+  [45.0, 50.0, "If I type an impossible age, the form rejects it on the spot."],
+  [50.0, 55.0, "Reset Demo puts the example back."],
+  [55.0, 61.5, "A donor can sponsor one care milestone, such as vaccination and deworming."],
+  [61.5, 68.0, "This checkout is a sandbox, so no money moves."],
+  [68.0, 76.0, "The Integrity Guard blocks a bot-style burst,\nso a flood of fake pledges doesn't get through."],
+  [76.0, 81.0, "The donor can download a digital care certificate."],
+  [81.0, 85.0, "It's a file, not a posted item, so nothing is shipped."],
+  [85.0, 90.0, "In the photo tab, a blurry sample gets a short list of photo fixes, ranked,"],
+  [90.0, 95.0, "so a rescuer can see what to change."],
+  [95.0, 100.0, "I can add my own photo. It stays in the browser."],
+  [100.0, 105.0, "I tick the flags that apply, and the appeal score updates."],
+  [105.0, 115.0, "A simulated ten-ringgit PawBoost pledge unlocks a shareable rescue card\nfor the highest-priority pet."],
+  [115.0, 122.5, "The portfolio optimizer splits a sponsor budget and caps each pet,\nso the money isn't piled onto one animal."],
+  [122.5, 130.0, "I change the budget from six hundred ringgit to one thousand,\nand the allocation updates."],
+  [130.0, 140.0, "The shelter action plan downloads as a CSV,\nwith the milestone rows a shelter can actually use."],
+  [140.0, 152.0, "The validation tab shows the cross-validation and the subgroup checks\nfrom the public notebook, including the honest error notes."],
+  [152.0, 156.5, "At one thousand monthly users, the inference cost is zero."],
+  [156.5, 160.0, "Thanks for watching."],
+];
+
+// ---------- Chrome ----------
+async function launch() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pawyield-rec-"));
+  const proc = spawn(findChrome(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-first-run",
+    "--no-default-browser-check", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1", "--lang=en-US", "about:blank"], { stdio: "ignore" });
+  const portFile = path.join(dir, "DevToolsActivePort");
+  for (let i = 0; i < 150 && !fs.existsSync(portFile); i++) await sleep(100);
+  const port = fs.readFileSync(portFile, "utf8").split("\n")[0];
+  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  const ws = new WebSocket(targets.find((t) => t.type === "page").webSocketDebuggerUrl);
+  await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+  let seq = 0; const pending = new Map(); const errors = []; const listeners = [];
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.id && pending.has(msg.id)) {
+      const { res, rej } = pending.get(msg.id); pending.delete(msg.id);
+      msg.error ? rej(new Error(msg.error.message)) : res(msg.result);
+    } else if (msg.method) {
+      for (const l of listeners) l(msg);
+      if (msg.method === "Runtime.exceptionThrown") errors.push(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text);
+      if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") errors.push(msg.params.args.map((a) => a.value ?? a.description).join(" "));
+    }
+  };
+  const send = (method, params = {}) => new Promise((res, rej) => { const id = ++seq; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params })); });
+  await send("Runtime.enable"); await send("Page.enable"); await send("DOM.enable");
+  const downloads = path.join(dir, "downloads"); fs.mkdirSync(downloads);
+  await send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloads });
+  await send("Emulation.setDeviceMetricsOverride", { width: W, height: PAGE_H, deviceScaleFactor: 1, mobile: false });
+  const evaluate = async (expr) => {
+    const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+    return r.result.value;
+  };
+  const waitFor = async (expr, timeout = 10000) => {
+    const end = Date.now() + timeout;
+    while (Date.now() < end) { if (await evaluate(expr).catch(() => false)) return true; await sleep(50); }
+    throw new Error("Timed out waiting for " + expr);
+  };
+  return { dir, downloads, send, evaluate, waitFor, errors, listeners, async close() { try { ws.close(); } catch {} proc.kill(); await sleep(300); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); } };
+}
+
+// Injected helpers: pointer, highlight ring, caption bar, file viewer.
+const HELPERS = `(() => {
+  if (window.__demo) return true;
+  const mk = (css) => { const d = document.createElement("div"); d.style.cssText = css; d.setAttribute("data-demo-overlay", "1"); document.documentElement.appendChild(d); return d; };
+  const cursor = mk("position:fixed;left:0;top:0;width:28px;height:28px;z-index:2147483646;pointer-events:none;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform:translate(960px,520px);filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))");
+  cursor.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M4 2 L4 19 L8.5 15 L11.5 21.5 L14.3 20.2 L11.3 13.9 L17.5 13.9 Z" fill="#111827" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  const ring = mk("position:fixed;z-index:2147483645;pointer-events:none;border:4px solid #f59e0b;border-radius:12px;box-shadow:0 0 0 4px rgba(245,158,11,.25);opacity:0;transition:opacity .25s");
+  const cap = mk("position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483644;pointer-events:none;max-width:1500px;padding:10px 26px;border-radius:10px;background:rgba(15,23,42,.84);color:#fff;font:600 30px/1.35 'DejaVu Sans',Arial,sans-serif;text-align:center;white-space:pre-line;opacity:0;transition:opacity .15s;text-shadow:0 1px 2px #000");
+  const viewer = mk("position:fixed;inset:0;z-index:2147483643;background:rgba(15,23,42,.72);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-family:'DejaVu Sans',Arial,sans-serif");
+  window.__demo = {
+    cursor, ring, cap, viewer,
+    point(x, y) { cursor.style.transform = "translate(" + x + "px," + y + "px)"; },
+    highlight(r) { if (!r) { ring.style.opacity = 0; return; } Object.assign(ring.style, { left: (r.x - 6) + "px", top: (r.y - 6) + "px", width: (r.w + 12) + "px", height: (r.h + 12) + "px", opacity: 1 }); },
+    caption(t) { cap.textContent = t || ""; cap.style.opacity = t ? 1 : 0; },
+    ripple(x, y) { const r = mk("position:fixed;z-index:2147483646;pointer-events:none;left:" + (x - 18) + "px;top:" + (y - 18) + "px;width:36px;height:36px;border-radius:50%;border:4px solid #0ea5e9;opacity:.9;transition:transform .45s,opacity .45s"); requestAnimationFrame(() => { r.style.transform = "scale(1.8)"; r.style.opacity = 0; }); setTimeout(() => r.remove(), 600); },
+    showImage(src, name) { viewer.innerHTML = '<div style="background:#fff;border-radius:10px;padding:8px 18px;font-size:22px;color:#0f172a">Downloaded file: <b>' + name + '</b> (opened)</div><img src="' + src + '" style="max-width:1500px;max-height:860px;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5);background:#fff">'; viewer.style.display = "flex"; },
+    showText(text, name) { const esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;"); viewer.innerHTML = '<div style="background:#fff;border-radius:10px;padding:8px 18px;font-size:22px;color:#0f172a">Downloaded file: <b>' + name + '</b> (opened)</div><pre style="margin:0;background:#fff;color:#0f172a;padding:22px 26px;border-radius:8px;font:17px/1.45 DejaVu Sans Mono,monospace;max-width:1760px;max-height:860px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5);white-space:pre">' + esc + '</pre>'; viewer.style.display = "flex"; },
+    hideViewer() { viewer.style.display = "none"; },
+  };
+  return true;
+})()`;
+
+const b = await launch();
+const framesDir = fs.mkdtempSync(path.join(os.tmpdir(), "pawyield-frames-"));
+const frames = []; // { file, t } t = seconds since recording start
+let recording = false, t0 = 0, frameNo = 0, writing = Promise.resolve();
+b.listeners.push((msg) => {
+  if (msg.method !== "Page.screencastFrame") return;
+  const { data, sessionId, metadata } = msg.params;
+  b.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
+  if (!recording) return;
+  const file = path.join(framesDir, String(frameNo++).padStart(6, "0") + ".jpg");
+  const t = (metadata.timestamp ? metadata.timestamp * 1000 : Date.now()) - t0;
+  writing = writing.then(() => fs.promises.writeFile(file, Buffer.from(data, "base64")));
+  frames.push({ file, t: Math.max(0, t / 1000) });
+});
+
+const ev = b.evaluate;
+const log = [];
+const notes = [];
+async function inject() { await ev(HELPERS); }
+async function rectOf(sel) {
+  return ev(`(() => { const e = ${sel}; if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; })()`);
+}
+async function scrollTo(sel, block = "center") {
+  await ev(`(() => { const e = ${sel}; if (e) e.scrollIntoView({ behavior: "smooth", block: "${block}" }); })()`);
+  await sleep(800);
+}
+async function pointAt(sel) {
+  const r = await rectOf(sel);
+  if (!r) { notes.push("pointer target missing: " + sel); return null; }
+  await ev(`__demo.point(${Math.round(r.cx)}, ${Math.round(r.cy)})`);
+  return r;
+}
+async function highlight(sel) {
+  const r = sel ? await rectOf(sel) : null;
+  await ev(`__demo.highlight(${r ? JSON.stringify({ x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h) }) : "null"})`);
+}
+async function click(sel) {
+  const r = await pointAt(sel);
+  if (!r) throw new Error("click target missing: " + sel);
+  await sleep(650);
+  await ev(`__demo.ripple(${Math.round(r.cx)}, ${Math.round(r.cy)})`);
+  const x = Math.round(r.cx), y = Math.round(r.cy);
+  await b.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+  await b.send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
+  await b.send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
+  await sleep(250);
+  const hit = await ev(`(() => { const t = ${sel}; const e = document.elementFromPoint(${x}, ${y}); return !t ? "missing" : (e && (e === t || t.contains(e) || e.contains(t)) ? "hit" : "miss:" + (e ? (e.id || e.tagName) : "none")); })()`).catch(() => "unknown");
+  if (hit !== "hit") {
+    notes.push(`Mouse click on ${sel} landed elsewhere (${hit}); used element.click() instead`);
+    await ev(`(() => { const t = ${sel}; if (t) t.click(); })()`).catch(() => {});
+    await sleep(250);
+  }
+}
+async function setValue(sel, value) {
+  await pointAt(sel);
+  await sleep(500);
+  await ev(`(() => { const e = ${sel}; e.focus(); e.value = ""; e.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  for (const ch of String(value)) {
+    await b.send("Input.insertText", { text: ch });
+    await sleep(110);
+  }
+  await ev(`(() => { const e = ${sel}; e.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+}
+async function selectOption(sel, value) {
+  await pointAt(sel);
+  await sleep(400);
+  await ev(`(() => { const e = ${sel}; e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event("change", { bubbles: true })); e.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+}
+async function waitDownload(before, timeout = 8000) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    const files = fs.readdirSync(b.downloads).filter((f) => !f.endsWith(".crdownload") && !before.includes(f));
+    if (files.length) return path.join(b.downloads, files[0]);
+    await sleep(100);
+  }
+  return null;
+}
+const listDownloads = () => fs.readdirSync(b.downloads);
+
+// ---------- Load page ----------
+console.log("Opening", URL_);
+await b.send("Page.navigate", { url: URL_ });
+await b.waitFor("document.body && document.body.dataset.ready === 'true'", 30000);
+await sleep(800);
+await inject();
+const banner = await ev("document.getElementById('modelSourceBanner')?.textContent || ''");
+const weightsInfo = await ev("fetch('./model-weights.json').then(r => r.json()).then(d => JSON.stringify(d.data_sources || {}))");
+console.log("Model banner:", banner.trim());
+console.log("Weights data_sources:", weightsInfo);
+const official = /official/i.test(weightsInfo) && !/synthetic/i.test(weightsInfo);
+
+// Preset: make sure Kopi is loaded (Reset Demo restores defaults).
+await ev("document.getElementById('btnReset').click()");
+await sleep(400);
+const preset = await ev("document.getElementById('inName').value");
+console.log("Loaded pet:", preset);
+
+// ---------- Timeline ----------
+const startWall = Date.now();
+const at = async (sec) => { const target = startWall + (sec * 1000) / SPEED; const d = target - Date.now(); if (d > 0) await sleep(d); };
+const shot = (n, text) => { log.push(`shot ${n}: ${text} @ ${((Date.now() - startWall) / 1000 * SPEED).toFixed(1)}s`); console.log(log[log.length - 1]); };
+
+let capIdx = -1;
+const capTimer = CAPTIONS ? setInterval(() => {
+  const t = ((Date.now() - startWall) / 1000) * SPEED;
+  let idx = -1;
+  CAPTIONS_LIST.forEach((c, i) => { if (t >= c[0] && t < c[1]) idx = i; });
+  if (idx !== capIdx) { capIdx = idx; ev(`window.__demo && __demo.caption(${JSON.stringify(idx >= 0 ? CAPTIONS_LIST[idx][2] : "")})`).catch(() => {}); }
+}, 80) : null;
+
+await b.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: W, maxHeight: PAGE_H, everyNthFrame: 1 });
+t0 = Date.now(); recording = true;
+const timelineStart = Date.now();
+// align clocks
+// (screencast timestamps are epoch seconds; Date.now() is epoch ms)
+
+try {
+  // Shot 1 — 0:00–0:08 Tab 1, header and sandbox banner
+  shot(1, "Tab 1 header and sandbox banner");
+  await ev("window.scrollTo({ top: 0, behavior: 'smooth' })");
+  await pointAt("document.getElementById('costBadge')");
+  await at(4.0); await highlight("document.getElementById('sandboxBanner')");
+  await at(6.5); await highlight(null);
+
+  // Shot 2 — 0:08–0:20 language switch
+  await at(8.0); shot(2, "language EN -> BM -> ZH -> EN");
+  await selectOption("document.getElementById('langSelect')", "bm"); await highlight("document.querySelector('.tabs')");
+  await at(12.0); await selectOption("document.getElementById('langSelect')", "zh");
+  await at(16.0); await selectOption("document.getElementById('langSelect')", "en");
+  await at(18.5); await highlight(null);
+
+  // Shot 3 — 0:20–0:32 Kopi's risk, tier, drivers
+  await at(20.0); shot(3, "Kopi risk, urgency tier, driver bars");
+  const resultsSel = "document.getElementById('hRiskOutput')?.closest('section,article,div.card,div') || document.getElementById('hRiskOutput')";
+  await pointAt("document.getElementById('hRiskOutput')");
+  await at(23.0); await highlight(resultsSel);
+  await at(31.0); await highlight(null);
+
+  // Shot 4 — 0:32–0:45 change age to 3, photos to 6
+  await at(32.0); shot(4, "Age -> 3, Photos -> 6");
+  await scrollTo("document.getElementById('inAge')");
+  await setValue("document.getElementById('inAge')", "3");
+  await at(38.0); await setValue("document.getElementById('inPhotos')", "6");
+  await at(40.5); await highlight(resultsSel);
+  await at(44.5); await highlight(null);
+
+  // Shot 5 — 0:45–0:55 invalid age, Reset Demo
+  await at(45.0); shot(5, "Age -5 validation error, Reset Demo");
+  await setValue("document.getElementById('inAge')", "-5");
+  await ev("document.getElementById('inAge').blur()");
+  await at(47.5); await highlight("document.getElementById('inAge-err') || document.getElementById('inAge')");
+  await at(50.5); await highlight(null); await click("document.getElementById('btnReset')");
+  await at(52.0); await ev("window.scrollTo({ top: 0, behavior: 'smooth' })");
+
+  // Shot 6 — 0:55–1:08 donor name, Sponsor RM 45
+  await at(55.0); shot(6, "donor name, Sponsor RM 45");
+  await scrollTo("document.getElementById('milestonesList')");
+  const msButtons = await ev("[...document.querySelectorAll('#milestonesList button[data-ms]')].map(b => b.textContent.trim() + '|' + b.dataset.ms)");
+  console.log("Milestone buttons:", JSON.stringify(msButtons));
+  await setValue("document.getElementById('donorName')", "Demo Donor");
+  await at(59.0);
+  const pick = await ev(`(() => { const bs = [...document.querySelectorAll('#milestonesList button[data-ms]')]; const i = bs.findIndex(b => /45/.test(b.textContent)); return i >= 0 ? i : -1; })()`);
+  if (pick < 0) notes.push("No RM 45 sponsor button found; clicked the first milestone instead. Buttons: " + JSON.stringify(msButtons));
+  await click(`document.querySelectorAll('#milestonesList button[data-ms]')[${Math.max(0, pick)}]`);
+  await at(62.5); await scrollTo("document.getElementById('integrityStatus')"); await highlight("document.getElementById('integrityStatus')");
+  console.log("Pledge status:", await ev("document.getElementById('integrityStatus').textContent.trim()"));
+  await at(67.5); await highlight(null);
+
+  // Shot 7 — 1:08–1:16 bot guard
+  await at(68.0); shot(7, "Test Bot/Abuse Guard");
+  await click("document.getElementById('btnSimulateBot')");
+  await highlight("document.getElementById('integrityStatus')");
+  console.log("Guard status:", await ev("document.getElementById('integrityStatus').textContent.trim()"));
+  await at(75.5); await highlight(null);
+
+  // Shot 8 — 1:16–1:25 certificate download and open
+  await at(76.0); shot(8, "Download Care Certificate and open it");
+  let before = listDownloads();
+  await click("document.getElementById('btnDownloadCert')");
+  const cert = await waitDownload(before);
+  await at(79.5);
+  if (cert) {
+    const data = "data:image/png;base64," + fs.readFileSync(cert).toString("base64");
+    await ev(`__demo.showImage(${JSON.stringify(data)}, ${JSON.stringify(path.basename(cert))})`);
+    fs.copyFileSync(cert, path.join(path.dirname(OUT), "demo-download-" + path.basename(cert)));
+  } else notes.push("Certificate download not detected");
+  await at(84.5); await ev("__demo.hideViewer()");
+
+  // Shot 9 — 1:25–1:35 Tab 2 blurry sample
+  await at(85.0); shot(9, "Tab 2, Test Blurry Sample");
+  await click("document.getElementById('tabBtnPhoto')");
+  await ev("window.scrollTo({ top: 0, behavior: 'smooth' })");
+  await at(87.5); await click("document.getElementById('btnSampleBlurry')");
+  await at(89.5); await highlight("document.getElementById('photoRecsList')");
+  await at(94.5); await highlight(null);
+
+  // Shot 10 — 1:35–1:45 upload photo, tick flags
+  await at(95.0); shot(10, "upload photo, tick flags");
+  await pointAt("document.querySelector('label[for=photoUpload]')");
+  await sleep(500);
+  const doc = await b.send("DOM.getDocument", { depth: 1 });
+  const node = await b.send("DOM.querySelector", { nodeId: doc.root.nodeId, selector: "#photoUpload" });
+  await b.send("DOM.setFileInputFiles", { nodeId: node.nodeId, files: [PHOTO] });
+  await sleep(800);
+  await at(99.5);
+  const flagIds = await ev("[...document.querySelectorAll('#flagsGrid input[data-flag]')].map(i => i.dataset.flag + ':' + (i.checked ? 1 : 0))");
+  console.log("Flags after upload:", JSON.stringify(flagIds));
+  const scoreBefore = await ev("document.getElementById('outPawScore').textContent");
+  const candidates = await ev(`[...document.querySelectorAll('#flagsGrid input[data-flag]')].filter(i => !i.checked).map(i => i.dataset.flag)`);
+  let toggled = null;
+  for (const f of candidates) {
+    const sel = `document.querySelector('#flagsGrid input[data-flag="${f}"]')`;
+    await click(sel);
+    const now = await ev("document.getElementById('outPawScore').textContent");
+    if (now !== scoreBefore && (await ev(`${sel}.checked`))) { toggled = f; break; }
+    if (await ev(`${sel}.checked`)) await click(sel); // undo a flag that did not change the score
+  }
+  notes.push(toggled ? "Shot 10 ticked flag: " + toggled : "Shot 10: no unticked flag changed the appeal score");
+  await at(102.0); await highlight("document.getElementById('outPawScore')?.closest('div')");
+  console.log("Appeal score:", scoreBefore, "->", await ev("document.getElementById('outPawScore').textContent"));
+  await at(104.5); await highlight(null);
+
+  // Shot 11 — 1:45–1:55 PawBoost
+  await at(105.0); shot(11, "Pledge RM10 PawBoost and card");
+  before = listDownloads();
+  await scrollTo("document.getElementById('btnGenAppealCard')");
+  await click("document.getElementById('btnGenAppealCard')");
+  console.log("PawBoost status:", await ev("document.getElementById('pawboostStatus').textContent.trim()"));
+  const card = await waitDownload(before);
+  await at(109.0);
+  if (card) {
+    const data = "data:image/png;base64," + fs.readFileSync(card).toString("base64");
+    await ev(`__demo.showImage(${JSON.stringify(data)}, ${JSON.stringify(path.basename(card))})`);
+    fs.copyFileSync(card, path.join(path.dirname(OUT), "demo-download-" + path.basename(card)));
+  } else { notes.push("PawBoost card download not detected"); await highlight("document.getElementById('pawboostStatus')"); }
+  await at(114.5); await ev("__demo.hideViewer()"); await highlight(null);
+
+  // Shot 12 — 1:55–2:10 Tab 3 budget 600 -> 1000
+  await at(115.0); shot(12, "Tab 3, budget 600 -> 1000");
+  await click("document.getElementById('tabBtnPortfolio')");
+  await ev("window.scrollTo({ top: 0, behavior: 'smooth' })");
+  await at(118.0); await pointAt("document.getElementById('optBudget')"); await highlight("document.getElementById('optBudget')");
+  await at(121.5); await highlight(null); await setValue("document.getElementById('optBudget')", "1000");
+  await ev("document.getElementById('optBudget').dispatchEvent(new Event('input', { bubbles: true }))");
+  await at(124.0); await scrollTo("document.getElementById('optTableBody')", "center"); await highlight("document.getElementById('optTableBody')?.closest('table')");
+  await at(129.5); await highlight(null);
+
+  // Shot 13 — 2:10–2:20 Download CSV and open
+  await at(130.0); shot(13, "Download CSV and open it");
+  before = listDownloads();
+  await scrollTo("document.getElementById('btnExportCsv')");
+  await click("document.getElementById('btnExportCsv')");
+  const csv = await waitDownload(before);
+  await at(133.5);
+  if (csv) {
+    const text = fs.readFileSync(csv, "utf8");
+    const lines = text.split(/\r?\n/);
+    const shown = lines.slice(0, 16).join("\n") + (lines.length > 16 ? "\n…" : "");
+    await ev(`__demo.showText(${JSON.stringify(shown)}, ${JSON.stringify(path.basename(csv))})`);
+    fs.copyFileSync(csv, path.join(path.dirname(OUT), "demo-download-" + path.basename(csv)));
+    console.log("CSV header:", lines[0]);
+  } else notes.push("CSV download not detected");
+  await at(139.5); await ev("__demo.hideViewer()");
+
+  // Shot 14 — 2:20–2:32 Tab 4 CV and subgroup tables
+  await at(140.0); shot(14, "Tab 4, CV and subgroup tables");
+  await ev("window.scrollTo({ top: 0 })");
+  await click("document.getElementById('tabBtnValidation')");
+  await at(143.0);
+  const tabH = await ev("document.documentElement.scrollHeight");
+  await ev(`window.scrollTo({ top: ${Math.round(tabH * 0.28)}, behavior: 'smooth' })`);
+  await at(147.5); await ev(`window.scrollTo({ top: ${Math.round(tabH * 0.5)}, behavior: 'smooth' })`);
+
+  // Shot 15 — 2:32–2:40 economics calculator, close
+  await at(152.0); shot(15, "economics calculator, Net to Animals");
+  await scrollTo("document.getElementById('econMau')", "center");
+  await pointAt("document.getElementById('econMau')");
+  await at(154.0); await highlight("document.getElementById('econMau')?.closest('section') || document.getElementById('econMau')");
+  await at(159.6); await highlight(null);
+  await at(160.0);
+} catch (e) {
+  notes.push("Timeline error: " + (e && e.message));
+  console.error("Timeline error:", e);
+  // hold until the end so the video still has the planned length
+  await at(160.0);
+}
+if (capTimer) clearInterval(capTimer);
+await sleep(300);
+recording = false;
+await b.send("Page.stopScreencast").catch(() => {});
+await writing;
+const recEnd = (Date.now() - t0) / 1000;
+console.log("Captured frames:", frames.length, "recording seconds:", recEnd.toFixed(2));
+if (b.errors.length) notes.push("Browser console errors: " + b.errors.slice(0, 5).join(" | "));
+await b.close();
+
+// ---------- Encode ----------
+if (frames.length < 10) die("Too few frames captured");
+frames.sort((a, c) => a.t - c.t);
+let concat = "";
+for (let i = 0; i < frames.length; i++) {
+  const next = i + 1 < frames.length ? frames[i + 1].t : Math.max(frames[i].t + 1 / FPS, TOTAL / SPEED);
+  const dur = Math.max(0.001, next - frames[i].t);
+  concat += `file '${frames[i].file}'\nduration ${dur.toFixed(4)}\n`;
+}
+concat += `file '${frames[frames.length - 1].file}'\n`;
+const listFile = path.join(framesDir, "frames.txt");
+fs.writeFileSync(listFile, concat);
+
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+const font = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
+const urlText = URL_.replace(/:/g, "\\:").replace(/'/g, "");
+const speedFilter = SPEED !== 1 ? `,setpts=PTS/${SPEED}` : "";
+const vf = `pad=${W}:${H}:0:${BAR_H}:color=0xdee1e6,drawbox=x=0:y=${BAR_H - 1}:w=${W}:h=1:color=0xb8bcc2:t=fill,` +
+  `drawbox=x=150:y=7:w=1560:h=30:color=0xffffff:t=fill,drawtext=fontfile=${font}:text='${urlText}':x=170:y=12:fontsize=18:fontcolor=0x202124,` +
+  `drawtext=fontfile=${font}:text='●  ●  ●':x=22:y=11:fontsize=16:fontcolor=0x5f6368` +
+  `${speedFilter},fps=${FPS},tpad=stop_mode=clone:stop_duration=2,trim=duration=${TOTAL},setpts=PTS-STARTPTS,format=yuv420p`;
+const ff = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", listFile,
+  "-vf", vf, "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart", OUT], { stdio: "inherit" });
+if (ff.status !== 0) die("ffmpeg failed");
+fs.rmSync(framesDir, { recursive: true, force: true });
+
+// ---------- Sidecar SRT (same caption timings) ----------
+const ts = (s) => { const ms = Math.round(s * 1000); const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")},${String(ms % 1000).padStart(3, "0")}`; };
+fs.writeFileSync(SRT, CAPTIONS_LIST.map((c, i) => `${i + 1}\n${ts(c[0])} --> ${ts(c[1])}\n${c[2]}\n`).join("\n"));
+
+const probe = spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name,width,height,r_frame_rate", "-of", "default=nw=1", OUT], { encoding: "utf8" });
+console.log("Wrote", OUT);
+console.log(probe.stdout.trim());
+console.log("Wrote", SRT, CAPTIONS ? "(captions also burned in)" : "(captions NOT burned in)");
+console.log("Weights appear official:", official);
+for (const l of log) console.log("  " + l);
+if (notes.length) { console.log("Notes:"); for (const n of notes) console.log("  - " + n); }

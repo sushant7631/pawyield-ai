@@ -1,0 +1,115 @@
+1
+00:00:00,000 --> 00:00:04,000
+Hi, I'm Sushant, a retail planner from Sydney.
+
+2
+00:00:04,000 --> 00:00:08,000
+This is PawYield AI, a shelter fundraising planner that runs in the browser.
+
+3
+00:00:08,000 --> 00:00:12,000
+Shelters on PetFinder.my have a funding problem, not only an adoption problem.
+
+4
+00:00:12,000 --> 00:00:16,500
+Older and injured pets can stay longer, while a generic donate button
+doesn't say which animal needs help.
+
+5
+00:00:16,500 --> 00:00:20,000
+The labels switch between English, Bahasa Melayu and Chinese.
+
+6
+00:00:20,000 --> 00:00:26,000
+Model 1 scores Kopi, an older injured mixed-breed dog with one photo.
+
+7
+00:00:26,000 --> 00:00:32,000
+You see the long-stay risk, the urgency tier,
+the estimated care days and the reasons behind the score.
+
+8
+00:00:32,000 --> 00:00:38,500
+Watch the browser. I change Kopi's age to three, then the photo count to six.
+
+9
+00:00:38,500 --> 00:00:45,000
+The risk and the care gap update straight away, with no server call.
+
+10
+00:00:45,000 --> 00:00:50,000
+If I type an impossible age, the form rejects it on the spot.
+
+11
+00:00:50,000 --> 00:00:55,000
+Reset Demo puts the example back.
+
+12
+00:00:55,000 --> 00:01:01,500
+A donor can sponsor one care milestone, such as vaccination and deworming.
+
+13
+00:01:01,500 --> 00:01:08,000
+This checkout is a sandbox, so no money moves.
+
+14
+00:01:08,000 --> 00:01:16,000
+The Integrity Guard blocks a bot-style burst,
+so a flood of fake pledges doesn't get through.
+
+15
+00:01:16,000 --> 00:01:21,000
+The donor can download a digital care certificate.
+
+16
+00:01:21,000 --> 00:01:25,000
+It's a file, not a posted item, so nothing is shipped.
+
+17
+00:01:25,000 --> 00:01:30,000
+In the photo tab, a blurry sample gets a short list of photo fixes, ranked,
+
+18
+00:01:30,000 --> 00:01:35,000
+so a rescuer can see what to change.
+
+19
+00:01:35,000 --> 00:01:40,000
+I can add my own photo. It stays in the browser.
+
+20
+00:01:40,000 --> 00:01:45,000
+I tick the flags that apply, and the appeal score updates.
+
+21
+00:01:45,000 --> 00:01:55,000
+A simulated ten-ringgit PawBoost pledge unlocks a shareable rescue card
+for the highest-priority pet.
+
+22
+00:01:55,000 --> 00:02:02,500
+The portfolio optimizer splits a sponsor budget and caps each pet,
+so the money isn't piled onto one animal.
+
+23
+00:02:02,500 --> 00:02:10,000
+I change the budget from six hundred ringgit to one thousand,
+and the allocation updates.
+
+24
+00:02:10,000 --> 00:02:20,000
+The shelter action plan downloads as a CSV,
+with the milestone rows a shelter can actually use.
+
+25
+00:02:20,000 --> 00:02:32,000
+The validation tab shows the cross-validation and the subgroup checks
+from the public notebook, including the honest error notes.
+
+26
+00:02:32,000 --> 00:02:36,500
+At one thousand monthly users, the inference cost is zero.
+
+27
+00:02:36,500 --> 00:02:40,000
+Thanks for watching.

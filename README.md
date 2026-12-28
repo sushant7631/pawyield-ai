@@ -2,8 +2,8 @@
 
 **Competition:** [PetFinder.my - AI Fur Good (Kaggle 2027)](https://www.kaggle.com/competitions/petfinder-ai-fur-good)  
 **License:** MIT (code) / CC BY 4.0 (documentation)  
-**Live demo:** not deployed yet  
-**Repository:** not pushed yet
+**Live demo:** https://sushant7631.github.io/pawyield-ai/  
+**Repository:** https://github.com/sushant7631/pawyield-ai
 
 > **Status:** The committed `app/model-weights.json` was trained on synthetic test data. Run the Kaggle notebook and replace it before submitting.
 
@@ -56,20 +56,21 @@ node scripts/apply_kaggle_weights.mjs ~/Downloads/model-weights.json            
 - `ml/validation-report.json` — Latest CV and subgroup audit metrics
 - `tests/run_tests.mjs` — 29 automated tests covering model parity, adversarial inputs, translations, export/reset, and headless Chrome layout
 - `tests/browser.mjs`, `tests/capture_screenshots.mjs` — dependency-free headless Chrome driver and screenshot capture
-- `docs/` — demo screenshots and `kaggle-run-guide.md` (beginner Kaggle run + refresh steps)
+- `docs/` — demo screenshots, `kaggle-run-guide.md` (beginner Kaggle run + refresh steps), `youtube-metadata.md` (video title, description, tags, visibility), `narration-script-final.md` (voiceover script) and `pawyield-demo-captions.srt` (timed captions)
+- `scripts/record_silent_demo` — records a silent, captioned 2:40 headless-Chrome walkthrough of the live site following the Section 2A cue sheet (output goes outside the repo)
 - `scripts/apply_kaggle_weights.mjs` — validates and installs a Kaggle-trained `model-weights.json`, then refreshes tests, screenshots and local `gh-pages`
 - `scripts/publish_github_pages.sh` — creates/pushes `sushant7631/pawyield-ai` and enables GitHub Pages (dry run by default; real publish needs `--execute --confirm-push` and `gh auth login`)
 - `rules-and-rubric.md` — Verified official Kaggle rules, deadlines (UTC + AEDT), and 100-point rubric
 - `submission-pack.md` — Paste-ready ≤1,500-word Kaggle Writeup, ≤3-minute demo script and recording cue sheet, unit economics, and checklist
 
-## Publish (only after approval)
+## Publish updates (only after approval)
 
 ```bash
 bash scripts/publish_github_pages.sh --dry-run   # shows every step, changes nothing
 gh auth login                                   # one-time, sign in as sushant7631
 bash scripts/publish_github_pages.sh --execute --confirm-push   # after approval: creates the public repo if missing, pushes main + gh-pages, enables Pages
 ```
-Expected live demo: https://sushant7631.github.io/pawyield-ai/
+Live demo: https://sushant7631.github.io/pawyield-ai/ (published 28 Dec 2026)
 
 ## Data & Ethics Compliance
 - **Zero scraping** of live PetFinder.my website, app, or APIs.

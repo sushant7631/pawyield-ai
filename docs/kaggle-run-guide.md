@@ -127,7 +127,9 @@ bash tests/build_gh_pages.sh
 
 ---
 
-## Part E — Publishing (only after you approve)
+## Part E — Publishing updates (only after you approve)
+
+Already done on 28 Dec 2026: the public repo https://github.com/sushant7631/pawyield-ai and the live demo https://sushant7631.github.io/pawyield-ai/ are published. Use the commands below to publish updates, for example after the real Kaggle weights are committed.
 
 Publishing needs a GitHub login on this computer:
 

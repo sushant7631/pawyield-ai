@@ -4,13 +4,15 @@
 - **Target Tracks:** Main Track ($35,000 pool) + **Budget Deployment Award ($5,000)** (secondary fit: Community Engagement Award)
 - **License:** MIT (code) / CC BY 4.0 (written documentation)
 - **Deadline:** 28 February 2027, 11:59 PM UTC = **Monday 1 March 2027, 10:59 AM AEDT** (Safe target: **Sunday 28 February 2027, 6:00 PM AEDT**)
-- **Live demo URL:** not deployed yet
-- **Public repo URL:** not pushed yet
-- **Writeup Word Count:** **1073 words** (strictly under Kaggle's 1,500-word cap!)
+- **Live demo URL:** https://sushant7631.github.io/pawyield-ai/ (GitHub Pages, deployed 28 Dec 2026)
+- **Public repo URL:** https://github.com/sushant7631/pawyield-ai (`main` + `gh-pages`)
+- **Demo video URL:** [PLACEHOLDER — add the YouTube link after Sushant records the voiceover and approves the upload; planned visibility: Unlisted, see `docs/youtube-metadata.md`]
+- **Public Kaggle Notebook URL:** [PLACEHOLDER — add after the notebook is run on the official data and made public]
+- **Writeup Word Count:** about **1,109 words** including the new Links section (strictly under Kaggle's 1,500-word cap!)
 
 ---
 
-## 1. Paste-Ready Kaggle Writeup Draft (1073 / 1,500 words)
+## 1. Paste-Ready Kaggle Writeup Draft (about 1,109 / 1,500 words)
 
 > **IMPORTANT BEFORE SUBMITTING:** Run `ml/kaggle_notebook.ipynb` on Kaggle with the official `petfinder-ai-fur-good` competition dataset attached, replace the local synthetic verification CV numbers in Section 5 below with the real Kaggle-data CV numbers printed by the notebook, and copy the updated `model-weights.json` into `app/model-weights.json` before deploying the live URL!
 
@@ -65,6 +67,13 @@ Our Kaggle Notebook is built to train and export two compact ensembles on the of
 - **Hosting Cost:** **$0.00 / month** on static hosting (GitHub Pages / Cloudflare Pages), plus an optional **$0.50 / 1,000 MAU** for a lightweight serverless pledge ledger in production.
 - **Expected Funds Raised (Planning Assumption):** At **3.5% conversion** (35 micro-sponsors / 1,000 MAU) × **RM38 (~USD $8.54)** average milestone = **RM1,330 (~USD $299)/month** per 1,000 MAU.
 - **Net Margin to Animals:** After estimated Malaysia payment gateway fees (~2% + RM1/tx ≈ RM62) and optional $0.50 ledger (~RM2.20), **~RM1,266 (95.2%)** reaches verified shelters. Even at 10× scale (10,000 MAU), infrastructure stays under $5/month while gross fundraising scales to ~RM13,300/month—built specifically for the **Budget Deployment Award**.
+
+
+### 7. Links
+- **Live demo (GitHub Pages):** https://sushant7631.github.io/pawyield-ai/
+- **Public source code (GitHub, MIT):** https://github.com/sushant7631/pawyield-ai
+- **Demo video (YouTube, ≤ 3 minutes):** [PLACEHOLDER — YouTube link]
+- **Public Kaggle Notebook:** [PLACEHOLDER — notebook link]
 
 
 ---
@@ -133,8 +142,8 @@ Our Kaggle Notebook is built to train and export two compact ensembles on the of
 - [x] ≤1,500-word Writeup drafted (1073 words) and ≤3-min demo script ready.
 - [ ] **Sushant Action 1 (Kaggle Notebook Run):** Follow `docs/kaggle-run-guide.md`: upload `ml/kaggle_notebook.ipynb` to Kaggle, attach the official `petfinder-ai-fur-good` competition data, click **Run All**, confirm the metrics summary says OFFICIAL KAGGLE COMPETITION DATA, and download `/kaggle/working/model-weights.json`.
 - [ ] **Sushant Action 2 (Update Weights & Writeup):** Run `node scripts/apply_kaggle_weights.mjs --dry-run ~/Downloads/model-weights.json`, then `node scripts/apply_kaggle_weights.mjs ~/Downloads/model-weights.json` (backs up the old weights, copies the new ones, runs tests, refreshes screenshots, rebuilds local `gh-pages`). Paste the printed Kaggle CV numbers into Section 5 of the Writeup, commit, and run `bash tests/build_gh_pages.sh` again so `gh-pages` includes the committed weights.
-- [ ] **Sushant Action 3 (Deploy Public Repo + Static Live Demo):** Log in with `gh auth login`, then approve `bash scripts/publish_github_pages.sh --execute --confirm-push` (creates the public `sushant7631/pawyield-ai` repo if missing, pushes `main` and `gh-pages`, enables GitHub Pages). NEVER include Kaggle CSVs. Keep the Pages site online through 30 April 2027+.
-- [ ] **Sushant Action 4 (Media Gallery):** Use the refreshed `docs/` screenshots, add a cover image, record the 2m40s walkthrough with the cue sheet in Section 2A, and upload to YouTube.
+- [x] **Deploy Public Repo + Static Live Demo (done 28 Dec 2026):** `gh` is signed in as `sushant7631`, and the approved `bash scripts/publish_github_pages.sh --execute --confirm-push` created the public repo https://github.com/sushant7631/pawyield-ai, pushed `main` and `gh-pages`, and enabled GitHub Pages at https://sushant7631.github.io/pawyield-ai/ (HTTP 200 verified). No Kaggle CSVs are in the repo. After the real weights are committed, re-run the publish script. Keep the Pages site online through 30 April 2027+.
+- [ ] **Sushant Action 4 (Media Gallery):** Use the refreshed `docs/` screenshots and the cover image `docs/kaggle-cover-1280x720.png`. A silent, captioned 2:40 walkthrough of the live site has been recorded with `node scripts/record_silent_demo` (saved outside the repo at `/workspace/petfinder-media/pawyield-demo-silent.mp4`); it is a rehearsal while the banner still says synthetic test data, so re-run it after the real weights are deployed. Sushant records the voiceover from `docs/narration-script-final.md`, then merge with `bash scripts/mux_demo_video.sh`. Upload to YouTube as **Unlisted** (Public is not required by the rules; see `docs/youtube-metadata.md`), only after Sushant approves.
 - [ ] **Sushant Action 5 (Final Kaggle Writeup Submission):** Submit the Kaggle Writeup with attached Public Notebook, live demo URL, GitHub URL, and YouTube link before **Sunday 28 Feb 2027 (Sydney time)**.
 
 ---
@@ -143,9 +152,9 @@ Our Kaggle Notebook is built to train and export two compact ensembles on the of
 
 ### Current Blockers (Cannot Be Done Locally Without Sushant)
 1. **Official Kaggle Competition Data Training:** The 3.52 GB `petfinder-ai-fur-good` dataset is hosted on Kaggle behind competition rule acceptance, so local verification used a clearly documented synthetic PetFinder-schema dataset. Running `ml/kaggle_notebook.ipynb` once on Kaggle produces the real weights, which then need to be copied into `app/model-weights.json`.
-2. **Public Hosting & GitHub Push:** The local repo has `main` and `gh-pages` branches ready, but nothing has been pushed. Creating the public repo and deploying needs Sushant's `gh` login and approval.
+2. ~~**Public Hosting & GitHub Push**~~ — **Resolved 28 Dec 2026:** https://github.com/sushant7631/pawyield-ai is public and https://sushant7631.github.io/pawyield-ai/ is live. It still serves the synthetic-data weights until the Kaggle run is done.
 3. **Final Kaggle Submission:** Needs Sushant's approval and Kaggle account.
-4. **YouTube Walkthrough Video:** Needs a ≤3-minute screen recording with Sushant's voiceover (or approved narration) uploaded to YouTube.
+4. **YouTube Walkthrough Video:** The silent captioned screen recording is prepared, but the narrated video still needs Sushant to record his own voiceover (`docs/narration-script-final.md`, about 2:30–2:40). His only existing recording is the Open Agentic “Dost Home Living” voice memo, which talks about a different project, so it cannot be reused. No synthetic or cloned voice will be used. Upload (Unlisted) needs Sushant's approval.
 
 ### Key Risks & Mitigations
 - **Demo uptime through April 30, 2027+:** Static hosting on GitHub Pages or Cloudflare Pages eliminates server crashes, sleep modes, and surprise bills.
