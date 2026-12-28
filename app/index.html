@@ -8,330 +8,159 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
   <header class="topbar">
     <div class="brand">
-      <div class="logo">🐾</div>
+      <div class="logo" aria-hidden="true">🐾</div>
       <div>
         <h1>PawYield AI</h1>
-        <p id="subtitle">Zero-Cost Shelter Fundraising &amp; Micro-Sponsorship Engine · Built for PetFinder.my AI Fur Good</p>
+        <p id="subtitle" data-i18n="subtitle">Zero-Cost Shelter Fundraising &amp; Micro-Sponsorship Engine · Built for PetFinder.my AI Fur Good</p>
       </div>
     </div>
     <div class="topbar-right">
-      <span class="badge-zero" id="costBadge">$0.00 / 1,000 MAU Inference</span>
-      <select id="langSelect" aria-label="Language">
-        <option value="en">English</option>
-        <option value="bm">Bahasa Melayu</option>
-        <option value="zh">中文 (简体)</option>
+      <span class="badge-zero" id="costBadge" data-i18n="costBadge">$0.00 inference per 1,000 users</span>
+      <label class="sr-only" for="langSelect" data-i18n="language">Language</label>
+      <select id="langSelect">
+        <option value="en" lang="en">English</option>
+        <option value="bm" lang="ms">Bahasa Melayu</option>
+        <option value="zh" lang="zh-Hans">中文 (简体)</option>
       </select>
+      <button id="btnReset" class="btn btn-reset" type="button" data-i18n="reset">Reset Demo</button>
     </div>
   </header>
 
-  <div class="sandbox-banner" id="sandboxBanner">
-    <strong>Sandbox &amp; Synthetic Demo Notice:</strong> All shelter profiles and FPX/DuitNow/Card checkout hooks below are simulated so judges can test freely with zero real charges. Zero scraping of live PetFinder.my. ML runs 100% in your browser from <code>model-weights.json</code>. <span id="modelSourceBanner"></span>
+  <div class="sandbox-banner" id="sandboxBanner" role="note">
+    <strong data-i18n="bannerTitle">Sandbox demo:</strong> <span data-i18n="bannerBody">All shelter profiles and payment options are simulated, so nothing is charged. No data is scraped from PetFinder.my. The model runs entirely in your browser.</span> <strong id="modelSourceBanner"></strong>
   </div>
+  <div id="appStatus" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="loadError" class="load-error" role="alert" hidden></div>
 
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="planner" id="tabBtnPlanner">1. Pet Risk &amp; Micro-Sponsor</button>
-    <button class="tab" data-tab="photo" id="tabBtnPhoto">2. Photo Appeal &amp; PawBoost</button>
-    <button class="tab" data-tab="portfolio" id="tabBtnPortfolio">3. Sponsor Portfolio Optimizer</button>
-    <button class="tab" data-tab="validation" id="tabBtnValidation">4. ML Validation &amp; Economics</button>
+  <nav class="tabs" role="tablist" data-i18n-aria="tabsLabel" aria-label="PawYield AI sections">
+    <button class="tab active" type="button" role="tab" data-tab="planner" id="tabBtnPlanner" aria-controls="tab-planner" aria-selected="true" tabindex="0" data-i18n="tab1">1. Pet Risk &amp; Micro-Sponsor</button>
+    <button class="tab" type="button" role="tab" data-tab="photo" id="tabBtnPhoto" aria-controls="tab-photo" aria-selected="false" tabindex="-1" data-i18n="tab2">2. Photo Appeal &amp; PawBoost</button>
+    <button class="tab" type="button" role="tab" data-tab="portfolio" id="tabBtnPortfolio" aria-controls="tab-portfolio" aria-selected="false" tabindex="-1" data-i18n="tab3">3. Sponsor Portfolio Optimizer</button>
+    <button class="tab" type="button" role="tab" data-tab="validation" id="tabBtnValidation" aria-controls="tab-validation" aria-selected="false" tabindex="-1" data-i18n="tab4">4. ML Validation &amp; Economics</button>
   </nav>
 
-  <main class="container">
-    <!-- TAB 1: PET RISK & MICRO-SPONSOR PLANNER -->
-    <section id="tab-planner" class="panel active">
-      <div class="grid-2">
-        <div class="card">
-          <h2 id="hPetInput">Shelter Pet Profile (Test Any Fresh Input)</h2>
-          <label class="field">
-            <span>Load Synthetic Shelter Profile</span>
-            <select id="petPresetSelect"></select>
-          </label>
-          <div class="form-grid">
-            <label class="field">
-              <span>Pet Name</span>
-              <input id="inName" type="text" value="Kopi" />
-            </label>
-            <label class="field">
-              <span>Species</span>
-              <select id="inType">
-                <option value="1">Dog</option>
-                <option value="2">Cat</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Age (months)</span>
-              <input id="inAge" type="number" min="0" max="240" value="66" />
-            </label>
-            <label class="field">
-              <span>Breed Type</span>
-              <select id="inBreed1">
-                <option value="307">Mixed / Kampung Dog (307)</option>
-                <option value="266">Domestic Short Hair Mixed (266)</option>
-                <option value="265">Domestic Medium Hair (265)</option>
-                <option value="100">Recognized Pedigree Breed</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Adult Size</span>
-              <select id="inMaturity">
-                <option value="1">Small</option>
-                <option value="2">Medium</option>
-                <option value="3" selected>Large</option>
-                <option value="4">Extra Large</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Health Status</span>
-              <select id="inHealth">
-                <option value="1">Healthy</option>
-                <option value="2" selected>Minor Injury / Care Needed</option>
-                <option value="3">Serious Vet Treatment Needed</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Vaccinated</span>
-              <select id="inVacc">
-                <option value="1">Yes</option>
-                <option value="2" selected>No</option>
-                <option value="3">Not Sure</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Dewormed</span>
-              <select id="inDeworm">
-                <option value="1">Yes</option>
-                <option value="2" selected>No</option>
-                <option value="3">Not Sure</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Sterilized (Spay/Neuter)</span>
-              <select id="inSteril">
-                <option value="1">Yes</option>
-                <option value="2" selected>No</option>
-                <option value="3">Not Sure</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Adoption Fee (RM)</span>
-              <input id="inFee" type="number" min="0" max="3000" value="0" />
-            </label>
-            <label class="field">
-              <span>Number of Photos</span>
-              <input id="inPhotos" type="number" min="0" max="30" value="1" />
-            </label>
-            <label class="field">
-              <span>Pets in Listing (Quantity)</span>
-              <input id="inQty" type="number" min="1" max="20" value="1" />
-            </label>
-          </div>
-          <label class="field">
-            <span>Profile Description</span>
-            <textarea id="inDesc" rows="3"></textarea>
-          </label>
-          <div class="meta-row">
-            <span id="inferTimeBadge" class="pill">Browser inference: &lt;1 ms</span>
-            <span id="shelterVerifiedBadge" class="pill pill-ok">Verified Shelter Routing</span>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2 id="hRiskOutput">AI Fundraising Priority &amp; Micro-Sponsorship Plan</h2>
-          <div class="kpi-row">
-            <div class="kpi">
-              <div class="kpi-label">Long-Stay Risk</div>
-              <div class="kpi-val" id="outRiskPct">--%</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">Urgency Tier</div>
-              <div class="kpi-val" id="outUrgency">--</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">Est. Care Days</div>
-              <div class="kpi-val" id="outDays">--</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">Care Gap Needed</div>
-              <div class="kpi-val" id="outGapRM">RM --</div>
-            </div>
-          </div>
-
-          <h3>Why the Model Scored This Pet (Top Additive Drivers)</h3>
-          <div id="driversList" class="drivers"></div>
-
-          <h3 id="hMilestones">Sponsor a Specific Care Milestone (Simulated Sandbox)</h3>
-          <div id="milestonesList" class="milestones"></div>
-
-          <div class="pledge-box">
-            <input type="text" id="botHoneypot" class="hp-field" tabindex="-1" autocomplete="off" placeholder="Leave blank" />
-            <div class="pledge-controls">
-              <input id="donorName" type="text" placeholder="Your name (optional, for Digital Certificate)" />
-              <select id="payMethod">
-                <option value="FPX (Sandbox)">FPX Online Banking (Sandbox)</option>
-                <option value="DuitNow QR (Sandbox)">DuitNow QR (Sandbox)</option>
-                <option value="Stripe Card (Sandbox)">Stripe Card (Sandbox)</option>
-              </select>
-            </div>
-            <div id="integrityStatus" class="integrity-bar">Integrity Guard: Ready (rate-limit, duplicate &amp; verified-shelter checks active)</div>
-            <div class="btn-row">
-              <button id="btnSimulateBot" class="btn btn-secondary" type="button">Test Bot/Abuse Guard</button>
-              <button id="btnDownloadCert" class="btn btn-primary" type="button" disabled>Download Digital Care Certificate (PNG)</button>
-            </div>
-          </div>
-          <canvas id="certCanvas" width="900" height="480" class="hidden-canvas"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: PHOTO APPEAL & PAWBOOST STUDIO -->
-    <section id="tab-photo" class="panel">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Client-Side Photo Analyzer (Model 2 · $0 Server Cost)</h2>
-          <p class="muted">Upload any pet photo (stays 100% in your browser — never uploaded). The analyzer only estimates the Blur and Near flags from sharpness and edge contrast; set the other flags yourself to test counterfactual photo uplift.</p>
-          <div class="upload-box">
-            <input id="photoUpload" type="file" accept="image/*" />
-            <button id="btnSampleBlurry" class="btn btn-secondary" type="button">Test Blurry Sample</button>
-            <button id="btnSampleSharp" class="btn btn-secondary" type="button">Test Sharp Sample</button>
-          </div>
-          <canvas id="photoPreviewCanvas" width="320" height="220" class="preview-canvas"></canvas>
-          <div id="photoMetricsBox" class="metrics-strip">No image analyzed yet — toggle flags below or upload a photo.</div>
-
-          <h3>12 Pawpularity Composition Signals</h3>
-          <div id="flagsGrid" class="flags-grid"></div>
-        </div>
-
-        <div class="card">
-          <h2>Predicted Profile Appeal &amp; Counterfactual Coaching</h2>
-          <div class="kpi-row">
-            <div class="kpi">
-              <div class="kpi-label">Appeal Score (1–100)</div>
-              <div class="kpi-val" id="outPawScore">--</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">Best Single Fix</div>
-              <div class="kpi-val" id="outPawBestFix">--</div>
-            </div>
-          </div>
-          <p class="muted small-note">Honest ML note: Binary photo flags have modest predictive power (R² <span id="pawR2">--</span>) because true appeal also depends on lighting and expression. PawYield AI uses Model 2 strictly for photo coaching, never to down-rank any pet.</p>
-          <h3>Actionable Photo Improvements (Ranked by Predicted Uplift)</h3>
-          <div id="photoRecsList" class="recs-list"></div>
-
-          <h3>PawBoost Shareable Rescue Card (Purely Digital)</h3>
-          <p class="muted">A simulated RM10 pledge unlocks a shareable rescue card. The pledge is credited to the highest-priority pet in the demo portfolio.</p>
-          <button id="btnGenAppealCard" class="btn btn-primary" type="button">Pledge RM10 (Sandbox) &amp; Download Card</button>
-          <div id="pawboostStatus" class="metrics-strip" style="margin-top:8px">No PawBoost pledge yet.</div>
-          <canvas id="appealCardCanvas" width="900" height="500" class="hidden-canvas"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: SPONSOR PORTFOLIO OPTIMIZER -->
-    <section id="tab-portfolio" class="panel">
+  <main class="container" id="main" tabindex="-1">
+    <section id="tab-planner" class="panel active" role="tabpanel" aria-labelledby="tabBtnPlanner" tabindex="0"><div class="grid-2">
       <div class="card">
-        <h2>Shelter Portfolio &amp; Local Sponsor Matching Optimizer</h2>
-        <p class="muted">Inspired by retail inventory &amp; markdown allocation: prevents sponsor pools from over-funding already-viral puppies and automatically cascades funds to overlooked senior, mixed-breed, and medical-need animals.</p>
-        <div class="form-grid-3">
-          <label class="field">
-            <span>Monthly Sponsor Pool Budget (RM)</span>
-            <input id="optBudget" type="number" min="50" max="50000" step="50" value="600" />
-          </label>
-          <label class="field">
-            <span>Max Share Per Single Pet (%)</span>
-            <input id="optMaxShare" type="number" min="15" max="100" step="5" value="40" />
-          </label>
-          <div class="field align-end">
-            <button id="btnRunOpt" class="btn btn-primary" type="button">Run Allocation Optimizer</button>
-          </div>
+        <h2 id="hPetInput" data-i18n="hPetInput">Shelter Pet Profile (Test Any Fresh Input)</h2>
+        <div class="field"><label for="petPresetSelect" data-i18n="fPreset">Load Synthetic Shelter Profile</label><select id="petPresetSelect"></select></div>
+        <div class="form-grid">
+          <div class="field"><label for="inName" data-i18n="fName">Pet Name</label><input id="inName" type="text" maxlength="40" autocomplete="off" /></div>
+          <div class="field"><label for="inType" data-i18n="fSpecies">Species</label><select id="inType"><option value="1" data-i18n="dog">Dog</option><option value="2" data-i18n="cat">Cat</option></select></div>
+          <div class="field"><label for="inAge" data-i18n="fAge">Age (months)</label><input id="inAge" type="number" inputmode="numeric" min="0" max="240" step="1" value="66" required aria-describedby="inAge-err" /><span class="field-error" id="inAge-err"></span></div>
+          <div class="field"><label for="inBreed1" data-i18n="fBreed">Breed Type</label><select id="inBreed1"><option value="307" data-i18n="b307">Mixed / Kampung Dog</option><option value="266" data-i18n="b266">Domestic Short Hair</option><option value="265" data-i18n="b265">Domestic Medium Hair</option><option value="100" data-i18n="b100">Recognized Pedigree Breed</option></select></div>
+          <div class="field"><label for="inMaturity" data-i18n="fSize">Adult Size</label><select id="inMaturity"><option value="1" data-i18n="s1">Small</option><option value="2" data-i18n="s2">Medium</option><option value="3" data-i18n="s3">Large</option><option value="4" data-i18n="s4">Extra Large</option></select></div>
+          <div class="field"><label for="inHealth" data-i18n="fHealth">Health Status</label><select id="inHealth"><option value="1" data-i18n="h1">Healthy</option><option value="2" data-i18n="h2">Minor Injury / Care Needed</option><option value="3" data-i18n="h3">Serious Vet Treatment Needed</option></select></div>
+          <div class="field"><label for="inVacc" data-i18n="fVacc">Vaccinated</label><select id="inVacc"><option value="1" data-i18n="yes">Yes</option><option value="2" data-i18n="no">No</option><option value="3" data-i18n="unsure">Not Sure</option></select></div>
+          <div class="field"><label for="inDeworm" data-i18n="fDeworm">Dewormed</label><select id="inDeworm"><option value="1" data-i18n="yes">Yes</option><option value="2" data-i18n="no">No</option><option value="3" data-i18n="unsure">Not Sure</option></select></div>
+          <div class="field"><label for="inSteril" data-i18n="fSteril">Sterilized (Spay/Neuter)</label><select id="inSteril"><option value="1" data-i18n="yes">Yes</option><option value="2" data-i18n="no">No</option><option value="3" data-i18n="unsure">Not Sure</option></select></div>
+          <div class="field"><label for="inFee" data-i18n="fFee">Adoption Fee (RM)</label><input id="inFee" type="number" inputmode="numeric" min="0" max="3000" step="1" value="0" required aria-describedby="inFee-err" /><span class="field-error" id="inFee-err"></span></div>
+          <div class="field"><label for="inPhotos" data-i18n="fPhotos">Number of Photos</label><input id="inPhotos" type="number" inputmode="numeric" min="0" max="30" step="1" value="1" required aria-describedby="inPhotos-err" /><span class="field-error" id="inPhotos-err"></span></div>
+          <div class="field"><label for="inQty" data-i18n="fQty">Pets in Listing</label><input id="inQty" type="number" inputmode="numeric" min="1" max="20" step="1" value="1" required aria-describedby="inQty-err" /><span class="field-error" id="inQty-err"></span></div>
         </div>
-        <div id="optSummary" class="kpi-row"></div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Pet</th>
-                <th>Shelter</th>
-                <th>Long-Stay Risk</th>
-                <th>Urgency</th>
-                <th>Remaining Gap</th>
-                <th>Allocated Sponsor Pool</th>
-                <th>Coverage</th>
-              </tr>
-            </thead>
-            <tbody id="optTableBody"></tbody>
-          </table>
-        </div>
+        <div class="field"><label for="inDesc" data-i18n="fDesc">Profile Description</label><textarea id="inDesc" rows="3" maxlength="2500" aria-describedby="descHint"></textarea><span id="descHint" class="hint" data-i18n="descHint">Sample descriptions are demo data and stay in English.</span></div>
+        <div class="meta-row"><span id="inferTimeBadge" class="pill"></span><span id="shelterVerifiedBadge" class="pill pill-ok" data-i18n="verifiedBadge">Verified demo shelter</span></div>
       </div>
-    </section>
-
-    <!-- TAB 4: MODEL VALIDATION & UNIT ECONOMICS -->
-    <section id="tab-validation" class="panel">
-      <div class="grid-2">
-        <div class="card">
-          <h2>5-Fold Cross-Validation Results (Live from <code>model-weights.json</code>)</h2>
-          <p id="dataSourceNote" class="muted"></p>
-          <h3>Model 1 — Long-Stay Risk (AdoptionSpeed &ge; 3)</h3>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr><th>Model</th><th>ROC-AUC</th><th>LogLoss</th><th>Brier</th><th>ECE</th><th>Top-10% Lift</th></tr>
-              </thead>
-              <tbody id="cvTable1"></tbody>
-            </table>
+      <div class="card">
+        <h2 id="hRiskOutput" data-i18n="hRiskOutput">AI Fundraising Priority &amp; Micro-Sponsorship Plan</h2>
+        <p id="plannerError" class="error-summary" role="alert" hidden data-i18n="fixErrors">Fix the highlighted fields to update these results.</p>
+        <div class="kpi-row" id="plannerKpis"><div class="kpi"><div class="kpi-label" data-i18n="kRisk">Long-Stay Risk</div><div class="kpi-val" id="outRiskPct">--</div></div><div class="kpi"><div class="kpi-label" data-i18n="kUrgency">Urgency Tier</div><div class="kpi-val" id="outUrgency">--</div></div><div class="kpi"><div class="kpi-label" data-i18n="kDays">Est. Care Days</div><div class="kpi-val" id="outDays">--</div></div><div class="kpi"><div class="kpi-label" data-i18n="kGap">Care Gap Needed</div><div class="kpi-val" id="outGapRM">--</div></div></div>
+        <h3 data-i18n="hDrivers">Why the Model Scored This Pet</h3>
+        <p class="hint" data-i18n="driversHint">+ raises long-stay risk, − lowers it.</p>
+        <ul id="driversList" class="drivers"></ul>
+        <h3 id="hMilestones" data-i18n="hMilestones">Sponsor a Specific Care Milestone (Simulated Sandbox)</h3>
+        <div id="milestonesList" class="milestones"></div>
+        <div class="pledge-box">
+          <input type="text" id="botHoneypot" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div class="pledge-controls">
+            <div class="field"><label for="donorName" data-i18n="fDonor">Donor name (optional)</label><input id="donorName" type="text" maxlength="40" autocomplete="off" data-i18n-ph="donorPh" placeholder="Shown on the digital certificate" /></div>
+            <div class="field"><label for="payMethod" data-i18n="fPay">Payment method (sandbox)</label><select id="payMethod"><option value="payFpx" data-i18n="payFpx">FPX Online Banking (Sandbox)</option><option value="payDuit" data-i18n="payDuit">DuitNow QR (Sandbox)</option><option value="payCard" data-i18n="payCard">Card (Sandbox)</option></select></div>
           </div>
-          <h3>Model 2 — Photo Appeal (Pawpularity 1–100)</h3>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr><th>Model</th><th>RMSE</th><th>MAE</th><th>R²</th></tr>
-              </thead>
-              <tbody id="cvTable2"></tbody>
-            </table>
-          </div>
-          <h3>Honest Subgroup Calibration Audit (Model 1 Blend)</h3>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr><th>Subgroup</th><th>N</th><th>Actual Rate</th><th>Pred Mean</th><th>ROC-AUC</th></tr>
-              </thead>
-              <tbody id="subgroupTable"></tbody>
-            </table>
-          </div>
+          <div id="integrityStatus" class="integrity-bar" role="status" aria-live="polite"></div>
+          <div class="btn-row"><button id="btnSimulateBot" class="btn btn-secondary" type="button" data-i18n="btnBot">Test Bot/Abuse Guard</button><button id="btnDownloadCert" class="btn btn-primary" type="button" disabled data-i18n="btnCert">Download Care Certificate (PNG)</button></div>
         </div>
-
-        <div class="card">
-          <h2>Operating Cost vs Funds Raised Calculator</h2>
-          <p class="muted">All ML inference runs client-side in JavaScript. Static hosting on GitHub Pages costs $0/month. Conversion, average pledge and gateway fees are planning assumptions, not measured results.</p>
-          <div class="form-grid">
-            <label class="field">
-              <span>Monthly Active Users (MAU)</span>
-              <input id="econMau" type="number" min="100" max="100000" step="500" value="1000" />
-            </label>
-            <label class="field">
-              <span>Sponsor Conversion Rate (%)</span>
-              <input id="econConv" type="number" min="0.5" max="20" step="0.5" value="3.5" />
-            </label>
-            <label class="field">
-              <span>Avg Micro-Sponsorship (RM)</span>
-              <input id="econAvgRM" type="number" min="10" max="500" step="5" value="38" />
-            </label>
-            <label class="field">
-              <span>Optional Serverless Ledger ($/1k MAU)</span>
-              <input id="econServerUsd" type="number" min="0" max="20" step="0.25" value="0.50" />
-            </label>
-          </div>
-          <div id="econKpis" class="kpi-row"></div>
-          <div id="econBreakdown" class="econ-note"></div>
-        </div>
+        <canvas id="certCanvas" width="900" height="480" hidden></canvas>
       </div>
-    </section>
+    </div></section>
+
+    <section id="tab-photo" class="panel" role="tabpanel" aria-labelledby="tabBtnPhoto" tabindex="0" hidden><div class="grid-2">
+      <div class="card">
+        <h2 data-i18n="hPhoto">Client-Side Photo Analyzer (Model 2)</h2>
+        <p class="muted" data-i18n="photoIntro">Upload a pet photo. It stays in your browser. The analyzer only estimates the Blur and Near flags from sharpness and edge contrast; set the other flags yourself.</p>
+        <div class="upload-box">
+          <input id="photoUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="sr-only file-input" />
+          <label for="photoUpload" class="btn btn-primary file-label" data-i18n="fUpload">Choose a photo</label>
+          <button id="btnSampleBlurry" class="btn btn-secondary" type="button" data-i18n="btnBlurry">Test Blurry Sample</button>
+          <button id="btnSampleSharp" class="btn btn-secondary" type="button" data-i18n="btnSharp">Test Sharp Sample</button>
+        </div>
+        <canvas id="photoPreviewCanvas" width="320" height="220" class="preview-canvas" role="img" data-i18n-aria="previewLabel" aria-label="Photo preview" hidden></canvas>
+        <div id="photoMetricsBox" class="metrics-strip" role="status" aria-live="polite"></div>
+        <fieldset class="flags-set"><legend data-i18n="hFlags">12 Photo Composition Signals</legend><div id="flagsGrid" class="flags-grid"></div></fieldset>
+      </div>
+      <div class="card">
+        <h2 data-i18n="hAppeal">Predicted Appeal &amp; Photo Coaching</h2>
+        <div class="kpi-row"><div class="kpi"><div class="kpi-label" data-i18n="kAppeal">Appeal Score (1–100)</div><div class="kpi-val" id="outPawScore">--</div></div><div class="kpi"><div class="kpi-label" data-i18n="kBest">Best Single Fix</div><div class="kpi-val" id="outPawBestFix">--</div></div></div>
+        <p class="muted small-note" id="pawNote"></p>
+        <h3 data-i18n="hRecs">Photo Improvements Ranked by Predicted Uplift</h3>
+        <ul id="photoRecsList" class="recs-list"></ul>
+        <h3 data-i18n="hBoost">PawBoost Shareable Rescue Card</h3>
+        <p class="muted" data-i18n="boostIntro">A simulated RM10 pledge unlocks a shareable rescue card. The pledge is credited to the highest-priority pet in the demo portfolio.</p>
+        <button id="btnGenAppealCard" class="btn btn-primary" type="button" data-i18n="btnBoost">Pledge RM10 (Sandbox) &amp; Download Card</button>
+        <div id="pawboostStatus" class="metrics-strip spaced" role="status" aria-live="polite"></div>
+        <canvas id="appealCardCanvas" width="900" height="500" hidden></canvas>
+      </div>
+    </div></section>
+
+    <section id="tab-portfolio" class="panel" role="tabpanel" aria-labelledby="tabBtnPortfolio" tabindex="0" hidden><div class="card">
+      <h2 data-i18n="hOpt">Shelter Portfolio &amp; Sponsor Matching Optimizer</h2>
+      <p class="muted" data-i18n="optIntro">Inspired by retail inventory allocation: the per-pet cap stops a sponsor pool from piling onto one viral pet and passes funds on to the next urgent animal.</p>
+      <div class="form-grid-3">
+        <div class="field"><label for="optBudget" data-i18n="fBudget">Monthly Sponsor Pool Budget (RM)</label><input id="optBudget" type="number" inputmode="numeric" min="0" max="50000" step="1" value="600" required aria-describedby="optBudget-err" /><span class="field-error" id="optBudget-err"></span></div>
+        <div class="field"><label for="optMaxShare" data-i18n="fShare">Max Share Per Pet (%)</label><input id="optMaxShare" type="number" inputmode="numeric" min="15" max="100" step="1" value="40" required aria-describedby="optMaxShare-err" /><span class="field-error" id="optMaxShare-err"></span></div>
+        <div class="field align-end"><button id="btnRunOpt" class="btn btn-primary" type="button" data-i18n="btnOpt">Run Allocation Optimizer</button></div>
+      </div>
+      <p id="optError" class="error-summary" role="alert" hidden data-i18n="fixErrors">Fix the highlighted fields to update these results.</p>
+      <div id="optSummary" class="kpi-row" aria-live="polite"></div>
+      <div class="table-wrap" role="region" tabindex="0" aria-labelledby="optTableBody-cap"><table class="data-table"><caption id="optTableBody-cap" class="sr-only" data-i18n="optCaption">Sponsor pool allocation by pet, highest priority first</caption><thead><tr><th scope="col" data-i18n="thPet">Pet</th><th scope="col" data-i18n="thShelter">Shelter</th><th scope="col" data-i18n="thRisk">Long-Stay Risk</th><th scope="col" data-i18n="thUrgency">Urgency</th><th scope="col" data-i18n="thGap">Remaining Gap</th><th scope="col" data-i18n="thAlloc">Allocated</th><th scope="col" data-i18n="thCov">Coverage</th></tr></thead><tbody id="optTableBody"></tbody></table></div>
+      <div class="export-box">
+        <h3 data-i18n="hExport">Download Full Shelter Action Plan</h3>
+        <p class="muted" data-i18n="exportIntro">Exports every demo pet's risk, care milestones and sponsor allocation. Column names stay in English so other tools can read them.</p>
+        <div class="btn-row"><button id="btnExportCsv" class="btn btn-secondary" type="button" data-i18n="btnCsv">Download CSV</button><button id="btnExportJson" class="btn btn-secondary" type="button" data-i18n="btnJson">Download JSON</button></div>
+        <p id="exportStatus" class="hint" role="status" aria-live="polite"></p>
+      </div>
+    </div></section>
+
+    <section id="tab-validation" class="panel" role="tabpanel" aria-labelledby="tabBtnValidation" tabindex="0" hidden><div class="grid-2">
+      <div class="card">
+        <h2 data-i18n="hCv">5-Fold Cross-Validation Results</h2>
+        <p id="dataSourceNote" class="muted"></p>
+        <h3 data-i18n="hM1">Model 1 — Long-Stay Risk (over 30 days)</h3>
+        <div class="table-wrap" role="region" tabindex="0" aria-labelledby="cvTable1-cap"><table class="data-table"><caption id="cvTable1-cap" class="sr-only" data-i18n="hM1">Model 1 — Long-Stay Risk (over 30 days)</caption><thead><tr><th scope="col" data-i18n="thModel">Model</th><th scope="col">ROC-AUC</th><th scope="col">LogLoss</th><th scope="col">Brier</th><th scope="col">ECE</th><th scope="col" data-i18n="thLift">Top-10% Lift</th></tr></thead><tbody id="cvTable1"></tbody></table></div>
+        <h3 data-i18n="hM2">Model 2 — Photo Appeal (1–100)</h3>
+        <div class="table-wrap" role="region" tabindex="0" aria-labelledby="cvTable2-cap"><table class="data-table"><caption id="cvTable2-cap" class="sr-only" data-i18n="hM2">Model 2 — Photo Appeal (1–100)</caption><thead><tr><th scope="col" data-i18n="thModel">Model</th><th scope="col">RMSE</th><th scope="col">MAE</th><th scope="col">R²</th></tr></thead><tbody id="cvTable2"></tbody></table></div>
+        <h3 data-i18n="hSub">Subgroup Calibration Audit (Model 1 Blend)</h3>
+        <div class="table-wrap" role="region" tabindex="0" aria-labelledby="subgroupTable-cap"><table class="data-table"><caption id="subgroupTable-cap" class="sr-only" data-i18n="hSub">Subgroup Calibration Audit (Model 1 Blend)</caption><thead><tr><th scope="col" data-i18n="thSub">Subgroup</th><th scope="col" data-i18n="thN">Count</th><th scope="col" data-i18n="thActual">Actual Rate</th><th scope="col" data-i18n="thPred">Predicted Mean</th><th scope="col">ROC-AUC</th></tr></thead><tbody id="subgroupTable"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="hEcon">Operating Cost vs Funds Raised Calculator</h2>
+        <p class="muted" data-i18n="econIntro">All inference runs in the browser and static hosting costs $0/month. Conversion, average pledge and gateway fees are planning assumptions, not measured results.</p>
+        <div class="form-grid">
+          <div class="field"><label for="econMau" data-i18n="fMau">Monthly Active Users</label><input id="econMau" type="number" inputmode="numeric" min="100" max="100000" step="1" value="1000" required aria-describedby="econMau-err" /><span class="field-error" id="econMau-err"></span></div>
+          <div class="field"><label for="econConv" data-i18n="fConv">Sponsor Conversion Rate (%)</label><input id="econConv" type="number" inputmode="decimal" min="0.5" max="20" step="0.1" value="3.5" required aria-describedby="econConv-err" /><span class="field-error" id="econConv-err"></span></div>
+          <div class="field"><label for="econAvgRM" data-i18n="fAvg">Average Micro-Sponsorship (RM)</label><input id="econAvgRM" type="number" inputmode="decimal" min="10" max="500" step="0.01" value="38" required aria-describedby="econAvgRM-err" /><span class="field-error" id="econAvgRM-err"></span></div>
+          <div class="field"><label for="econServerUsd" data-i18n="fServer">Optional Ledger ($ per 1,000 users)</label><input id="econServerUsd" type="number" inputmode="decimal" min="0" max="20" step="0.01" value="0.5" required aria-describedby="econServerUsd-err" /><span class="field-error" id="econServerUsd-err"></span></div>
+        </div>
+        <p id="econError" class="error-summary" role="alert" hidden data-i18n="fixErrors">Fix the highlighted fields to update these results.</p>
+        <div id="econKpis" class="kpi-row"></div>
+        <div id="econBreakdown" class="econ-note" aria-live="polite"></div>
+      </div>
+    </div></section>
   </main>
 
-  <footer class="footer">
-    PawYield AI · MIT Open-Source License · Built for Kaggle PetFinder.my - AI Fur Good (2027) · Zero Server Inference Cost
-  </footer>
-
+  <footer class="footer" data-i18n="footer">PawYield AI · MIT open-source license · Built for Kaggle PetFinder.my - AI Fur Good (2027)</footer>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

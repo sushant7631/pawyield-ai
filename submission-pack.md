@@ -6,11 +6,11 @@
 - **Deadline:** 28 February 2027, 11:59 PM UTC = **Monday 1 March 2027, 10:59 AM AEDT** (Safe target: **Sunday 28 February 2027, 6:00 PM AEDT**)
 - **Live demo URL:** not deployed yet
 - **Public repo URL:** not pushed yet
-- **Writeup Word Count:** **1049 words** (strictly under Kaggle's 1,500-word cap!)
+- **Writeup Word Count:** **1073 words** (strictly under Kaggle's 1,500-word cap!)
 
 ---
 
-## 1. Paste-Ready Kaggle Writeup Draft (1049 / 1,500 words)
+## 1. Paste-Ready Kaggle Writeup Draft (1073 / 1,500 words)
 
 > **IMPORTANT BEFORE SUBMITTING:** Run `ml/kaggle_notebook.ipynb` on Kaggle with the official `petfinder-ai-fur-good` competition dataset attached, replace the local synthetic verification CV numbers in Section 5 below with the real Kaggle-data CV numbers printed by the notebook, and copy the updated `model-weights.json` into `app/model-weights.json` before deploying the live URL!
 
@@ -24,9 +24,9 @@ Shelters and solo rescuers on PetFinder.my face an inventory-and-allocation prob
 ---
 
 ### 2. Product Architecture & User Flows
-1. **Pet Risk & Micro-Sponsor Planner (Model 1):** For any shelter pet profile (including fresh judge inputs), browser-side ML predicts `P(Long-Stay | AdoptionSpeed ≥ 3)` in under 2 milliseconds, shows transparent additive feature drivers, estimates remaining care days, and generates specific **Care Milestones** (e.g., *7 Days of Food — RM35*, *Vaccination & Deworming — RM45*, *Spay/Neuter Readiness — RM120*, *Urgent Vet Care — RM220*). Donors pick a tangible milestone and receive an instant client-side PNG **Digital Care Certificate** (100% digital, zero physical shipping). Built-in **English / Bahasa Melayu / 中文** switching serves Malaysia's multilingual donor base.
+1. **Pet Risk & Micro-Sponsor Planner (Model 1):** For any shelter pet profile (including fresh judge inputs), browser-side ML predicts `P(Long-Stay | AdoptionSpeed ≥ 3)` in under 2 milliseconds, shows transparent additive feature drivers, estimates remaining care days, and generates specific **Care Milestones** (e.g., *7 Days of Food — RM35*, *Vaccination & Deworming — RM45*, *Spay/Neuter Readiness — RM120*, *Urgent Vet Care — RM220*). Donors pick a tangible milestone and receive an instant client-side PNG **Digital Care Certificate** (100% digital, zero physical shipping). Full **English / Bahasa Melayu / 中文** switching serves Malaysia's multilingual donor base. The interface is keyboard-accessible, validates every input inline, and has a one-click demo reset.
 2. **Photo Appeal & PawBoost Studio (Model 2):** Rescuers or pet owners upload any photo (never leaving the browser) or toggle the 12 PetFinder Pawpularity composition flags. A client-side HTML5 Canvas analyzer measures sharpness (Laplacian variance), brightness and center-edge contrast, estimates the Blur and Near flags, and leaves the other flags to the user. Model 2 then ranks **counterfactual photo fixes**. Pet owners can also unlock a shareable digital rescue card with a simulated RM10 pledge credited to the highest-priority pet in the portfolio.
-3. **Sponsor Portfolio Optimizer (Local Brands & Vet Clinics):** Corporate or community sponsors enter a monthly matching budget (e.g., RM600–RM5,000) and a per-pet share cap (e.g., 40%). A constrained marginal-impact optimizer allocates matching funds to the highest-urgency uncovered care gaps, preventing sponsor pools from piling onto already-viral listings. Funding passes to the next urgent animal once a cap is reached, and any leftover is shown as unallocated.
+3. **Sponsor Portfolio Optimizer (Local Brands & Vet Clinics):** Corporate or community sponsors enter a monthly matching budget (e.g., RM600–RM5,000) and a per-pet share cap (e.g., 40%). A constrained marginal-impact optimizer allocates matching funds to the highest-urgency uncovered care gaps, preventing sponsor pools from piling onto already-viral listings. Funding passes to the next urgent animal once a cap is reached, and any leftover is shown as unallocated. The full shelter action plan exports as CSV or JSON.
 
 ---
 
@@ -75,12 +75,36 @@ Our Kaggle Notebook is built to train and export two compact ensembles on the of
 
 | Time | Screen / Visual | Spoken Script |
 | --- | --- | --- |
-| **0:00–0:20** | Open PawYield AI live URL, point to `$0.00 / 1,000 MAU Inference` badge & language switcher (EN/BM/ZH) | "Hi, I'm Sushant, a retail planner from Sydney. Shelters on PetFinder.my don't just have an adoption problem—they have a funding allocation problem. Generic Donate buttons leave older and injured pets underfunded, and small shelters can't afford expensive AI APIs. Meet **PawYield AI**: a zero-server-cost fundraising engine running 100% in the browser." |
-| **0:20–0:55** | Tab 1 (*Pet Risk & Micro-Sponsor*): Select **Kopi** (66m injured mixed dog, 1 photo), then change Age to 3m & Photos to 6 to show live <2 ms fresh-input update; show additive driver bars | "Model 1 is a calibrated Logistic + GBDT ensemble trained on PetFinder's 14,993 Adoption Prediction profiles, exported to a 14.6 KB JSON file. Watch: when I change Kopi's age or photo count on a fresh input, browser inference updates in under 2 milliseconds at $0 cost—predicting Long-Stay Risk, explaining the exact drivers, and generating concrete RM15–RM120 care milestones." |
-| **0:55–1:25** | Click **Sponsor RM 45** (FPX Sandbox) → show Integrity Guard Verified → click **Test Bot/Abuse Guard** (shows BLOCKED!) → click **Download Digital Care Certificate (PNG)** | "Donors sponsor a specific milestone via simulated FPX or DuitNow checkout and get an instant digital Care Certificate—no physical shipping. Our built-in Integrity Guard blocks bot bursts, honeypots, and unverified shelter IDs in real time." |
-| **1:25–1:55** | Tab 2 (*Photo Appeal & PawBoost*): Click **Test Blurry Sample**, then **Test Sharp Sample** (or upload a real photo); point to counterfactual uplift tips & click the RM10 PawBoost button | "In Tab 2, rescuers or pet owners drop in any photo—it never leaves the browser. Our Canvas analyzer estimates blur and framing, Model 2 ranks photo tips, and a simulated RM10 PawBoost pledge unlocks a shareable rescue card for the highest-priority pet." |
-| **1:55–2:20** | Tab 3 (*Sponsor Portfolio Optimizer*): Enter RM600 budget & 40% max share cap → click **Run Allocation Optimizer** | "In Tab 3, local brands or vet clinics pledge a monthly matching pool. Our constrained optimizer—inspired by retail inventory allocation—caps single-pet share so sponsor dollars don't pile onto viral puppies and instead fund overlooked seniors and medical cases." |
-| **2:20–2:40** | Tab 4 (*ML Validation & Economics*): Scroll 5-fold CV tables, subgroup audit, and Operating Cost Calculator | "Everything is backed by our public Kaggle Notebook with 5-fold CV, calibration checks, and honest error analysis. At 1,000 monthly active users, hosting and ML inference cost $0—putting over 95% of raised funds straight to verified shelters. Thanks for watching!" |
+| **0:00–0:20** | Open PawYield AI live URL, point to the `$0.00 inference per 1,000 users` badge & language switcher (EN/BM/ZH) | "Hi, I'm Sushant, a retail planner from Sydney. Shelters on PetFinder.my don't just have an adoption problem—they have a funding allocation problem. Generic Donate buttons leave older and injured pets underfunded, and small shelters can't afford expensive AI APIs. Meet **PawYield AI**: a fundraising engine whose models run entirely in the browser." |
+| **0:20–0:55** | Tab 1 (*Pet Risk & Micro-Sponsor*): Start on **Kopi** (66-month injured mixed dog, 1 photo), then change Age to 3 and Photos to 6 to show the live update; show the driver bars | "Model 1 is a Logistic + boosted-tree ensemble trained on PetFinder's 14,993 Adoption Prediction profiles, exported to a roughly 15 KB JSON file. Watch: when I change Kopi's age or photo count, the browser updates instantly at $0 cost—predicting Long-Stay Risk, explaining the drivers, and generating concrete care milestones." |
+| **0:55–1:25** | Click **Sponsor RM 45** (FPX Sandbox) → show the accepted pledge → click **Test Bot/Abuse Guard** (shows blocked) → click **Download Care Certificate (PNG)** | "Donors sponsor a specific milestone via simulated FPX or DuitNow checkout and get an instant digital Care Certificate—no physical shipping. Our built-in Integrity Guard blocks bot bursts, honeypots, and unverified shelter IDs." |
+| **1:25–1:55** | Tab 2 (*Photo Appeal & PawBoost*): Click **Test Blurry Sample**, then **Test Sharp Sample** (or upload a real photo); point to the ranked tips & click the RM10 PawBoost button | "In Tab 2, rescuers or pet owners drop in any photo—it never leaves the browser. Our Canvas analyzer estimates blur and framing, Model 2 ranks photo tips, and a simulated RM10 PawBoost pledge unlocks a shareable rescue card for the highest-priority pet." |
+| **1:55–2:20** | Tab 3 (*Sponsor Portfolio Optimizer*): Show the RM600 budget & 40% cap, change the budget to 1000, then click **Download CSV** | "In Tab 3, local brands or vet clinics pledge a monthly matching pool. Our optimizer—inspired by retail inventory allocation—caps each pet's share so sponsor dollars reach overlooked seniors and medical cases, and the whole shelter action plan exports as CSV or JSON." |
+| **2:20–2:40** | Tab 4 (*ML Validation & Economics*): Scroll the 5-fold CV tables, subgroup audit, and Operating Cost Calculator | "Everything is backed by our public Kaggle Notebook with 5-fold CV, calibration checks, and honest error analysis. At 1,000 monthly users, inference costs $0, and under our planning assumptions about 95% of raised funds reaches shelters. Thanks for watching!" |
+
+### 2A. Shot-by-Shot Demo Recording Cue Sheet
+
+**Before recording:** Kaggle-trained weights deployed (the yellow banner should say they were trained on the official Kaggle starter datasets) · browser at 1920×1080, 100% zoom, bookmarks bar hidden · notifications off · language English · click **Reset Demo** · have one pet photo you own ready.
+
+| Shot | Time | Do this | Hold on | Reference |
+| --- | --- | --- | --- | --- |
+| 1 | 0:00–0:08 | Start on Tab 1 with the URL bar visible | Header and sandbox banner | `docs/demo-tab1-risk.png` |
+| 2 | 0:08–0:20 | Switch language to Bahasa Melayu, then 中文, then back to English | Translated labels | — |
+| 3 | 0:20–0:32 | Point to Kopi's risk, urgency tier and driver bars | Right-hand results card | `docs/demo-tab1-risk.png` |
+| 4 | 0:32–0:45 | Change Age to 3, then Number of Photos to 6 | Risk and care gap updating | — |
+| 5 | 0:45–0:55 | Type Age −5 to show the validation error, then click **Reset Demo** | Inline error message | — |
+| 6 | 0:55–1:08 | Enter a donor name, click **Sponsor RM 45** | Green accepted message | — |
+| 7 | 1:08–1:16 | Click **Test Bot/Abuse Guard** | Red blocked message | — |
+| 8 | 1:16–1:25 | Click **Download Care Certificate (PNG)** and open it | Certificate image | — |
+| 9 | 1:25–1:35 | Open Tab 2, click **Test Blurry Sample** | Ranked photo tips | `docs/demo-tab2-photo.png` |
+| 10 | 1:35–1:45 | Click **Choose a photo** and upload your own pet photo; tick the flags that apply | Updated appeal score | — |
+| 11 | 1:45–1:55 | Click **Pledge RM10 (Sandbox) & Download Card** | PawBoost confirmation | — |
+| 12 | 1:55–2:10 | Open Tab 3, change budget from 600 to 1000 | Allocation table | `docs/demo-tab3-optimizer.png` |
+| 13 | 2:10–2:20 | Click **Download CSV** and open the file | Milestone rows in the CSV | — |
+| 14 | 2:20–2:32 | Open Tab 4, scroll the CV and subgroup tables | Highlighted blend rows | `docs/demo-tab4-economics.png` |
+| 15 | 2:32–2:40 | Point to the economics calculator and close | Net to Animals figure | `docs/demo-tab4-economics.png` |
+
+**Checks after recording:** total length ≤ 3:00 · no personal tabs, emails or notifications visible · audio clear · the spoken claims match the numbers on screen after retraining.
 
 ---
 
@@ -103,12 +127,13 @@ Our Kaggle Notebook is built to train and export two compact ensembles on the of
 - [x] Official Kaggle rules, deadline (28 Feb 2027 23:59 UTC = 1 Mar 2027 10:59 AM AEDT), and 100-point rubric verified.
 - [x] End-to-end ML pipeline (`ml/train_and_export.py`) and Kaggle Notebook (`ml/kaggle_notebook.ipynb`) built and verified locally.
 - [x] Working 4-tab client-side web app (`app/`) built with fresh-input ML inference, photo Canvas analyzer, portfolio optimizer, bot/abuse guard, EN/BM/ZH switcher, and PNG certificate/card downloads.
-- [x] All 10 automated verification tests passing (`node tests/run_tests.mjs`).
-- [x] ≤1,500-word Writeup drafted (1049 words) and ≤3-min demo script ready.
+- [x] All 29 automated tests passing (`node tests/run_tests.mjs`), including translation completeness, export/reset, adversarial inputs and headless Chrome desktop/mobile checks.
+- [x] Local demo screenshots captured in `docs/` (re-capture after the Kaggle weights are swapped in).
+- [x] ≤1,500-word Writeup drafted (1073 words) and ≤3-min demo script ready.
 - [ ] **Sushant Action 1 (Kaggle Notebook Run):** Upload `ml/kaggle_notebook.ipynb` to Kaggle, attach the official `petfinder-ai-fur-good` competition data, click **Run All**, and verify real 5-fold CV metrics on the 14,993 Adoption + 9,912 Pawpularity rows.
-- [ ] **Sushant Action 2 (Update Weights & Writeup):** Download the Kaggle-trained `model-weights.json` from the Notebook output, replace `app/model-weights.json`, re-run `node tests/run_tests.mjs`, and paste the real Kaggle CV numbers into Section 5 of the Writeup.
-- [ ] **Sushant Action 3 (Deploy Public Repo + Static Live Demo):** With your approval, push the MIT-licensed repo (NEVER including Kaggle CSVs!) to GitHub `sushant7631` and deploy `app/` to GitHub Pages or Cloudflare Pages (keep online through 30 April 2027+).
-- [ ] **Sushant Action 4 (Media Gallery):** Capture 3–4 clean screenshots + a cover image, record the 2m40s walkthrough video, and upload to YouTube.
+- [ ] **Sushant Action 2 (Update Weights & Writeup):** Download the Kaggle-trained `model-weights.json` from the Notebook output, replace `app/model-weights.json`, re-run `node tests/run_tests.mjs`, re-capture screenshots with `node tests/capture_screenshots.mjs` while `node server.mjs` is running, and paste the real Kaggle CV numbers into Section 5 of the Writeup.
+- [ ] **Sushant Action 3 (Deploy Public Repo + Static Live Demo):** Log in to `gh` and approve creating the public `sushant7631/pawyield-ai` repo and pushing the local `main` and `gh-pages` branches (NEVER include Kaggle CSVs). Keep the Pages site online through 30 April 2027+.
+- [ ] **Sushant Action 4 (Media Gallery):** Use the refreshed `docs/` screenshots, add a cover image, record the 2m40s walkthrough with the cue sheet in Section 2A, and upload to YouTube.
 - [ ] **Sushant Action 5 (Final Kaggle Writeup Submission):** Submit the Kaggle Writeup with attached Public Notebook, live demo URL, GitHub URL, and YouTube link before **Sunday 28 Feb 2027 (Sydney time)**.
 
 ---
@@ -116,11 +141,13 @@ Our Kaggle Notebook is built to train and export two compact ensembles on the of
 ## 5. Risks, Blockers & What Needs Sushant's Approval
 
 ### Current Blockers (Cannot Be Done Locally Without Sushant)
-1. **Official Kaggle Competition Data Training:** The 3.52 GB `petfinder-ai-fur-good` dataset is hosted on Kaggle behind competition rule acceptance, so local verification used a clearly documented synthetic PetFinder-schema dataset. Running `ml/kaggle_notebook.ipynb` once on Kaggle swaps in the real Kaggle-trained weights automatically.
-2. **Public Hosting & GitHub Push:** Per strict guardrails, nothing has been pushed to GitHub (`sushant7631`), deployed publicly, or submitted to Kaggle.
-3. **YouTube Walkthrough Video:** Needs a ≤3-minute screen recording with Sushant's voiceover (or approved narration) uploaded to YouTube.
+1. **Official Kaggle Competition Data Training:** The 3.52 GB `petfinder-ai-fur-good` dataset is hosted on Kaggle behind competition rule acceptance, so local verification used a clearly documented synthetic PetFinder-schema dataset. Running `ml/kaggle_notebook.ipynb` once on Kaggle produces the real weights, which then need to be copied into `app/model-weights.json`.
+2. **Public Hosting & GitHub Push:** The local repo has `main` and `gh-pages` branches ready, but nothing has been pushed. Creating the public repo and deploying needs Sushant's `gh` login and approval.
+3. **Final Kaggle Submission:** Needs Sushant's approval and Kaggle account.
+4. **YouTube Walkthrough Video:** Needs a ≤3-minute screen recording with Sushant's voiceover (or approved narration) uploaded to YouTube.
 
 ### Key Risks & Mitigations
 - **Demo uptime through April 30, 2027+:** Static hosting on GitHub Pages or Cloudflare Pages eliminates server crashes, sleep modes, and surprise bills.
 - **No-scraping & data-redistribution compliance:** Zero PetFinder.my live requests exist anywhere in the codebase, and `app/sample-pets.json` contains 100% fictional synthetic shelter records (no Kaggle CSV redistribution).
 - **Model 2 (Pawpularity) low R²:** Handled honestly in both the UI and Writeup—used strictly for counterfactual photo coaching, never to down-rank animals.
+- **Translations:** The Bahasa Melayu and Chinese text has not been reviewed by a native speaker.

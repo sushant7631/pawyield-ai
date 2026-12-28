@@ -1,6 +1,9 @@
 # Competition data must never be committed
 *.csv
 *.zip
+*.parquet
+*.feather
+*.tar.gz
 data/
 kaggle/
 petfinder-adoption-prediction/
@@ -12,6 +15,11 @@ petfinder-pawpularity-score/
 *.pem
 *.key
 kaggle.json
+access_token
+secrets.*
+credentials.*
+*.p12
+id_rsa*
 
 # Build and local files
 __pycache__/
@@ -21,3 +29,5 @@ __pycache__/
 node_modules/
 .DS_Store
 live-screenshot-*.png
+pawyield-shelter-action-plan.*
+*.log

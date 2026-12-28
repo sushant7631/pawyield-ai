@@ -36,11 +36,13 @@ export function sigmoid(z) {
 }
 
 function num(v, fallback = 0) {
+  if (v === null || v === undefined || v === "" || typeof v === "boolean" || typeof v === "object") return fallback;
   const n = Number(v);
   return Number.isFinite(n) ? n : fallback;
 }
 
 export function extractAdoptionVector(pet) {
+  pet = pet && typeof pet === "object" ? pet : {};
   const petType = num(pet.Type, 1);
   const age = Math.max(0, Math.min(240, num(pet.Age, 12)));
   const breed1 = num(pet.Breed1, 307);
@@ -55,7 +57,7 @@ export function extractAdoptionVector(pet) {
   const fee = Math.max(0, Math.min(3000, num(pet.Fee, 0)));
   const photoAmt = Math.max(0, Math.min(30, num(pet.PhotoAmt, 0)));
   const videoAmt = Math.max(0, Math.min(10, num(pet.VideoAmt, 0)));
-  const descLen = String(pet.Description || "").length;
+  const descLen = typeof pet.Description === "string" ? pet.Description.length : 0;
 
   const isDog = petType === 1 ? 1 : 0;
   const isSenior = age >= 24 ? 1 : 0;
@@ -126,10 +128,12 @@ export function predictLongStayFromVector(weights, vec) {
 }
 
 export function computeCarePlan(pet, probLongStay) {
-  const qty = Math.max(1, Math.min(10, num(pet.Quantity, 1)));
+  pet = pet && typeof pet === "object" ? pet : {};
+  probLongStay = Math.max(0, Math.min(1, num(probLongStay, 0)));
+  const qty = Math.max(1, Math.min(10, Math.round(num(pet.Quantity, 1))));
   const isDog = num(pet.Type, 1) === 1;
   const maturity = Math.max(1, Math.min(4, num(pet.MaturitySize, 2)));
-  const health = num(pet.Health, 1);
+  const health = Math.max(1, Math.min(3, Math.round(num(pet.Health, 1))));
 
   // Expected remaining care days scaled by calibrated Long-Stay probability
   const expectedDays = Math.round(14 + probLongStay * 96);
@@ -216,6 +220,7 @@ export function predictPetProfile(weights, pet) {
 }
 
 export function extractPawVector(flagsObj, flagColumns) {
+  flagsObj = flagsObj && typeof flagsObj === "object" ? flagsObj : {};
   const base = flagColumns.map((col) => (num(flagsObj[col], 0) > 0 ? 1 : 0));
   const idx = (name) => flagColumns.indexOf(name);
   const eyes = base[idx("Eyes")];
@@ -248,25 +253,26 @@ export function analyzePhotoCounterfactuals(weights, flagsObj) {
   const baseRes = predictPawpularityFromVector(weights, baseVec);
 
   const fixes = [
-    { key: "Blur", target: 0, tip: "Retake in bright daylight / tap to lock focus (remove motion blur)" },
-    { key: "Eyes", target: 1, tip: "Capture clear eye contact at the pet's eye level" },
-    { key: "Near", target: 1, tip: "Step closer so the pet fills 50–70% of the frame" },
-    { key: "Subject Focus", target: 1, tip: "Place the pet against a clean, uncluttered background" },
-    { key: "Occlusion", target: 0, tip: "Remove cage bars or objects blocking the pet's face" },
-    { key: "Collage", target: 0, tip: "Use one strong single portrait instead of a multi-photo collage" },
-    { key: "Info", target: 0, tip: "Remove overlaid text/watermarks from the main thumbnail" },
+    { key: "Blur", target: 0, tipKey: "tipBlur", tip: "Retake in bright daylight / tap to lock focus (remove motion blur)" },
+    { key: "Eyes", target: 1, tipKey: "tipEyes", tip: "Capture clear eye contact at the pet's eye level" },
+    { key: "Near", target: 1, tipKey: "tipNear", tip: "Step closer so the pet fills 50–70% of the frame" },
+    { key: "Subject Focus", target: 1, tipKey: "tipFocus", tip: "Place the pet against a clean, uncluttered background" },
+    { key: "Occlusion", target: 0, tipKey: "tipOcclusion", tip: "Remove cage bars or objects blocking the pet's face" },
+    { key: "Collage", target: 0, tipKey: "tipCollage", tip: "Use one strong single portrait instead of a multi-photo collage" },
+    { key: "Info", target: 0, tipKey: "tipInfo", tip: "Remove overlaid text/watermarks from the main thumbnail" },
   ];
 
   const recommendations = [];
   for (const fx of fixes) {
-    const curVal = num(flagsObj[fx.key], 0) > 0 ? 1 : 0;
+    const curVal = num(flagsObj?.[fx.key], 0) > 0 ? 1 : 0;
     if (curVal !== fx.target) {
-      const nextFlags = { ...flagsObj, [fx.key]: fx.target };
+      const nextFlags = { ...(flagsObj || {}), [fx.key]: fx.target };
       const nextScore = predictPawpularityFromVector(weights, extractPawVector(nextFlags, cols)).score;
       const delta = nextScore - baseRes.score;
       if (delta > 0.3) {
         recommendations.push({
           flag: fx.key,
+          tipKey: fx.tipKey,
           tip: fx.tip,
           upliftPoints: Number(delta.toFixed(1)),
           projectedScore: Number(nextScore.toFixed(1)),
@@ -283,13 +289,17 @@ export function analyzePhotoCounterfactuals(weights, flagsObj) {
  * Allocates a sponsor budget across shelter pets to maximize urgency-weighted
  * care-gap closure while preventing over-funding of any single viral pet.
  */
+export const MAX_BUDGET_RM = 1_000_000;
+
 export function optimizeSponsorAllocation(weights, pets, budgetRM, maxSharePerPet = 0.45) {
-  const safeBudget = Math.max(0, num(budgetRM, 0));
-  const scored = pets
+  const safeBudget = Math.floor(Math.max(0, Math.min(MAX_BUDGET_RM, num(budgetRM, 0))));
+  const list = Array.isArray(pets) ? pets.filter((p) => p && typeof p === "object") : [];
+  const scored = list
     .map((pet) => {
       const pred = predictPetProfile(weights, pet);
+      const health = num(pet.Health, 1);
       const priorityWeight =
-        pred.prob * (pet.Health === 3 ? 1.6 : pet.Health === 2 ? 1.25 : 1.0) * (pet.PhotoAmt === 0 ? 1.15 : 1.0);
+        pred.prob * (health === 3 ? 1.6 : health === 2 ? 1.25 : 1.0) * (num(pet.PhotoAmt, 0) <= 0 ? 1.15 : 1.0);
       return {
         pet,
         prob: pred.prob,
@@ -310,7 +320,7 @@ export function optimizeSponsorAllocation(weights, pets, budgetRM, maxSharePerPe
   for (const item of scored) {
     if (remaining <= 0) break;
     const alloc = Math.min(item.remainingGapRM, perPetCap, remaining);
-    item.allocatedRM = Math.round(alloc);
+    item.allocatedRM = Math.floor(alloc);
     remaining -= item.allocatedRM;
   }
 
@@ -332,39 +342,37 @@ export function optimizeSponsorAllocation(weights, pets, budgetRM, maxSharePerPe
  * Practical Bot & Abuse Integrity Guard for digital pledges & community engagement.
  */
 export function evaluatePledgeIntegrity(event, history = []) {
+  event = event && typeof event === "object" ? event : {};
+  history = Array.isArray(history) ? history.filter((h) => h && typeof h === "object") : [];
   const flags = [];
+  const flagKeys = [];
   let riskScore = 0;
+  const add = (key, text, points) => { flagKeys.push(key); flags.push(text); riskScore += points; };
 
   if (event.honeypot && String(event.honeypot).trim().length > 0) {
-    flags.push("Honeypot field filled (automated bot submission)");
-    riskScore += 90;
+    add("flagHoneypot", "Honeypot field filled (automated bot submission)", 90);
   }
   if (num(event.formFillMs, 5000) < 800) {
-    flags.push("Sub-800ms submission speed (scripted click burst)");
-    riskScore += 45;
+    add("flagSpeed", "Sub-800ms submission speed (scripted click burst)", 45);
   }
   const amount = num(event.amountRM, 0);
   if (amount <= 0 || amount > 5000) {
-    flags.push("Out-of-bounds pledge amount (must be RM1–RM5,000)");
-    riskScore += 60;
+    add("flagAmount", "Out-of-bounds pledge amount (must be RM1–RM5,000)", 60);
   }
-  if (!event.shelterVerified) {
-    flags.push("Unverified shelter ID blocked (only verified PetFinder.my shelters receive payouts)");
-    riskScore += 80;
+  if (event.shelterVerified !== true) {
+    add("flagShelter", "Unverified shelter ID blocked (only verified shelters receive payouts)", 80);
   }
 
   const now = num(event.timestampMs, Date.now());
   const recent60s = history.filter((h) => now - num(h.timestampMs, 0) <= 60_000);
   if (recent60s.length >= 3) {
-    flags.push("Velocity limit exceeded (>3 pledges within 60 seconds)");
-    riskScore += 55;
+    add("flagVelocity", "Velocity limit exceeded (3 pledges already within 60 seconds)", 55);
   }
   const duplicate = recent60s.find(
     (h) => h.petId === event.petId && num(h.amountRM, -1) === amount && h.milestoneId === event.milestoneId
   );
   if (duplicate) {
-    flags.push("Duplicate pledge fingerprint detected within 60s");
-    riskScore += 40;
+    add("flagDuplicate", "Duplicate pledge fingerprint detected within 60s", 40);
   }
 
   const blocked = riskScore >= 50;
@@ -373,5 +381,6 @@ export function evaluatePledgeIntegrity(event, history = []) {
     riskScore: Math.min(100, riskScore),
     status: blocked ? "BLOCKED" : riskScore > 0 ? "REVIEW" : "VERIFIED",
     flags,
+    flagKeys,
   };
 }

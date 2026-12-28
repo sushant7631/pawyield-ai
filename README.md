@@ -21,6 +21,17 @@ Then open `http://127.0.0.1:4173` in any browser.
 ```bash
 node tests/run_tests.mjs
 ```
+Needs Node 22 or later. The browser tests use an installed Chrome or Chromium (set `CHROME_PATH` if it isn't found).
+
+## Capture Demo Screenshots
+
+With `node server.mjs` running in another terminal:
+
+```bash
+node tests/capture_screenshots.mjs
+```
+
+![Pet risk and micro-sponsorship](docs/demo-tab1-risk.png)
 
 ## Retrain / Verify ML Pipeline Locally
 
@@ -32,15 +43,25 @@ python3 ml/train_and_export.py
 
 ## Project Structure
 
-- `app/` — Zero-dependency static web app (`index.html`, `styles.css`, `app.js`, `inference.js`, `photo-analyzer.js`, `model-weights.json`, `sample-pets.json`)
+- `app/` — Zero-dependency static web app (`index.html`, `styles.css`, `app.js`, `inference.js`, `photo-analyzer.js`, `plan.js` for validation and export, `i18n.js` for EN/BM/ZH, `model-weights.json`, `sample-pets.json`)
 - `ml/train_and_export.py` — Reproducible ML training, 5-fold CV, calibration, subgroup error analysis, and JSON exporter
 - `ml/kaggle_notebook.ipynb` — Upload-ready Kaggle Notebook (nbformat 4)
 - `ml/validation-report.json` — Latest CV and subgroup audit metrics
-- `tests/run_tests.mjs` — 10 automated parity, edge-case, optimizer, integrity-guard, and HTTP tests
+- `tests/run_tests.mjs` — 29 automated tests covering model parity, adversarial inputs, translations, export/reset, and headless Chrome layout
+- `tests/browser.mjs`, `tests/capture_screenshots.mjs` — dependency-free headless Chrome driver and screenshot capture
+- `docs/` — demo screenshots
 - `rules-and-rubric.md` — Verified official Kaggle rules, deadlines (UTC + AEDT), and 100-point rubric
-- `submission-pack.md` — Paste-ready ≤1,500-word Kaggle Writeup, ≤3-minute demo script, unit economics, and checklist
+- `submission-pack.md` — Paste-ready ≤1,500-word Kaggle Writeup, ≤3-minute demo script and recording cue sheet, unit economics, and checklist
+
+## Publish (only after approval)
+
+```bash
+tests/build_gh_pages.sh   # rebuilds the local gh-pages branch from main:app
+gh repo create sushant7631/pawyield-ai --public --description "PawYield AI — Zero-cost client-side ML fundraising & micro-sponsorship planner for PetFinder.my AI Fur Good" && git push -u origin main gh-pages
+```
+Then confirm GitHub Pages serves the `gh-pages` branch from its root.
 
 ## Data & Ethics Compliance
 - **Zero scraping** of live PetFinder.my website, app, or APIs.
 - **No Kaggle Competition Data redistributed** in this repository.
-- **Simulated sandbox payments** (FPX, DuitNow QR, Stripe Card) clearly labeled for judge testing with zero real charges.
+- **Simulated sandbox payments** (FPX, DuitNow QR, Card) clearly labeled for judge testing with zero real charges.
