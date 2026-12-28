@@ -6,7 +6,10 @@
  */
 
 export function analyzeImageDataToFlags(imageData) {
-  const { width, height, data } = imageData;
+  const { width, height, data } = imageData || {};
+  if (!(width >= 3 && height >= 3 && data && data.length === width * height * 4)) {
+    throw new RangeError("Invalid image data");
+  }
   const gray = new Float32Array(width * height);
 
   let sumLum = 0;
@@ -73,6 +76,7 @@ export function analyzeImageDataToFlags(imageData) {
       centerSubjectRatio: Number(centerRatio.toFixed(2)),
       warmthIndex: Number(meanWarm.toFixed(1)),
       lightingNote: isLowLight ? "Harsh or dim lighting detected" : "Balanced lighting",
+      lightingKey: isLowLight ? "lightPoor" : "lightOk",
     },
     // Only the two signals these pixel statistics can roughly estimate are suggested.
     // The other ten flags stay as the user set them.
