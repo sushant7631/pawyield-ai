@@ -482,4 +482,41 @@ await test("32. Disclosures: docs/disclosures.md exists and is linked from READM
   assert.ok(wu.includes("docs/disclosures.md"), "docs/kaggle-writeup.md must link docs/disclosures.md");
 });
 
+await test("33. v2 official results are documented and browser demo keeps v1 weights", () => {
+  const load = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+  const report = JSON.parse(load("ml/validation-report-v2.json"));
+  assert.equal(report.data_sources.adoption_rows, 14993);
+  assert.equal(report.data_sources.pawpularity_rows, 9912);
+  assert.equal(report.data_sources.pawpularity_images_used, 9912);
+  assert.equal(report.model_2_beats_baseline, false);
+  assert.equal(report.model_2_status, "baseline_level_not_used_for_ranking");
+
+  // The demo must continue to use the v1 official long-stay blend.
+  assert.equal(weights.model_1_long_stay.cv_metrics_5fold.blend_55lr_45gbdt.roc_auc, 0.6627);
+
+  const m1 = report.model_1_cv, m2 = report.model_2_cv;
+  const expected = [
+    m1.dummy_majority.roc_auc, m1.logistic_l2.roc_auc, m1.blend_55lr_45gbdt.roc_auc,
+    m1.tuned_compact_blend_60t.roc_auc, m1.sklearn_hist_gbdt.roc_auc,
+    m1.sklearn_hist_gbdt.brier_score, m1.sklearn_hist_gbdt.calibration_ece,
+    m2.dummy_mean.rmse, m2.blend_60ridge_40gbdt.rmse, m2.cpu_image_plus_flags_ridge.rmse,
+    m2.cpu_image_plus_flags_ridge.r2, m2.cpu_image_plus_flags_histgbdt.rmse,
+    0.6627,
+  ].map(String);
+  for (const f of ["README.md", "docs/disclosures.md", "docs/kaggle-writeup.md"]) {
+    const doc = load(f);
+    for (const value of expected) assert.ok(doc.includes(value), f + " must include " + value);
+    assert.match(doc, /31 December 2026/, f + " must record the v2 run date");
+    assert.match(doc, /baseline_level_not_used_for_ranking/, f + " must disclose the photo model status");
+    assert.match(doc, /pretrained image model on a GPU/i);
+    assert.match(doc, /not (?:been )?exported to the browser/i);
+    assert.doesNotMatch(doc, /local synthetic smoke test only|unrun on official data|official Kaggle CPU results are pending|has\s+\**not\**\s+yet been run|v2 has not been run/i);
+    assert.ok(doc.includes("ml/validation-report-v2.json"), f + " must link the v2 report");
+  }
+  const png = fs.readFileSync(path.join(ROOT, "docs/evidence/kaggle-v2-output.png"));
+  assert.equal(png.subarray(1, 4).toString("ascii"), "PNG");
+  const words = load("docs/kaggle-writeup.md").split(/\s+/).filter((t) => /[A-Za-z0-9]/.test(t)).length;
+  assert.ok(words < 1500, "Kaggle write-up must be under 1,500 words, got " + words);
+});
+
 console.log(`\nALL ${passed} AUTOMATED TESTS PASSED.`);

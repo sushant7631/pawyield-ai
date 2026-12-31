@@ -1,0 +1,104 @@
+{
+  "data_sources": {
+    "adoption_model": "official_kaggle:/kaggle/input/competitions/petfinder-ai-fur-good/petfinder-adoption-prediction/train/train.csv",
+    "pawpularity_model": "official_kaggle:/kaggle/input/competitions/petfinder-ai-fur-good/petfinder-pawpularity-score/train.csv",
+    "adoption_rows": 14993,
+    "pawpularity_rows": 9912,
+    "pawpularity_images_used": 9912
+  },
+  "model_1_cv": {
+    "dummy_majority": {
+      "roc_auc": 0.4946,
+      "log_loss": 0.6932,
+      "brier_score": 0.25,
+      "calibration_ece": 0.0,
+      "top_decile_lift": 1.003
+    },
+    "heuristic_age_photo_health": {
+      "roc_auc": 0.5933,
+      "log_loss": 0.6824,
+      "brier_score": 0.2446,
+      "calibration_ece": 0.0363,
+      "top_decile_lift": 1.206
+    },
+    "logistic_l2": {
+      "roc_auc": 0.6576,
+      "log_loss": 0.6553,
+      "brier_score": 0.2315,
+      "calibration_ece": 0.0121,
+      "top_decile_lift": 1.458
+    },
+    "compact_gbdt": {
+      "roc_auc": 0.6352,
+      "log_loss": 0.6721,
+      "brier_score": 0.2395,
+      "calibration_ece": 0.0395,
+      "top_decile_lift": 1.478
+    },
+    "blend_55lr_45gbdt": {
+      "roc_auc": 0.661,
+      "log_loss": 0.657,
+      "brier_score": 0.2323,
+      "calibration_ece": 0.0342,
+      "top_decile_lift": 1.486
+    },
+    "tuned_compact_blend_60t": {
+      "roc_auc": 0.6686,
+      "log_loss": 0.6546,
+      "brier_score": 0.2311,
+      "calibration_ece": 0.0435,
+      "top_decile_lift": 1.539
+    },
+    "sklearn_hist_gbdt": {
+      "roc_auc": 0.677,
+      "log_loss": 0.6448,
+      "brier_score": 0.2265,
+      "calibration_ece": 0.0123,
+      "top_decile_lift": 1.517
+    }
+  },
+  "model_2_cv": {
+    "dummy_mean": {
+      "rmse": 20.5943,
+      "mae": 15.4287,
+      "r2": -0.0003
+    },
+    "dummy_median": {
+      "rmse": 21.1986,
+      "mae": 14.847,
+      "r2": -0.0599
+    },
+    "ridge_l2": {
+      "rmse": 20.6014,
+      "mae": 15.4288,
+      "r2": -0.001
+    },
+    "compact_gbdt": {
+      "rmse": 20.5874,
+      "mae": 15.4128,
+      "r2": 0.0003
+    },
+    "blend_60ridge_40gbdt": {
+      "rmse": 20.592,
+      "mae": 15.4192,
+      "r2": -0.0001
+    },
+    "expanded_tabular_log1p_ridge": {
+      "rmse": 21.2813,
+      "mae": 14.8524,
+      "r2": -0.0682
+    },
+    "cpu_image_plus_flags_ridge": {
+      "rmse": 20.5572,
+      "mae": 15.3985,
+      "r2": 0.0033
+    },
+    "cpu_image_plus_flags_histgbdt": {
+      "rmse": 20.6108,
+      "mae": 15.417,
+      "r2": -0.0019
+    }
+  },
+  "model_2_status": "baseline_level_not_used_for_ranking",
+  "model_2_beats_baseline": false
+}

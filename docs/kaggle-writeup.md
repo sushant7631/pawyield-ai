@@ -32,7 +32,7 @@ Every pledge passes through **PawYield's Integrity Guard** before recording or c
 ---
 
 ### 5. Data Science, 5-Fold Validation & Honest Error Analysis
-The Kaggle Notebook trains and exports both models on the competition starter datasets (Adoption Prediction, 14,993 rows; Pawpularity, 9,912 rows). Model 1 validation: 5-fold rescuer-disjoint CV grouped by RescuerID (seed 42). Model 2 validation: 5-fold shuffled row CV (seed 43). The notebook also shows 95% bootstrap intervals, calibration and lift charts, and a scikit-learn benchmark on the same folds.
+The v1 Kaggle Notebook trains and exports both models on the competition starter datasets (Adoption Prediction, 14,993 rows; Pawpularity, 9,912 rows). Its results are shown first below. Model 1 validation: 5-fold rescuer-disjoint CV grouped by RescuerID (seed 42). Model 2 validation: 5-fold shuffled row CV (seed 43). The notebook also shows 95% bootstrap intervals, calibration and lift charts, and a scikit-learn benchmark on the same folds.
 
 **Model 1 — Long-Stay Risk (`AdoptionSpeed ≥ 3`)**, 55% logistic regression + 45% compact GBDT:
 
@@ -55,11 +55,15 @@ Against the heuristic, ROC-AUC moves from 0.611 to 0.663; the blend and Compact 
 | Compact GBDT | 20.59 | 15.42 | 0.000 |
 | **PawYield blend** | 20.59 | 15.42 | 0.000 |
 
-The blend and Compact GBDT alone scored about the same.
 
 - **Error and fairness audit:** 6 subgroups were checked. The largest calibration gap is listings with no photo (predicted 67.2%, actual 72.4%). The weakest ranking is listings with no photo (ROC-AUC 0.584).
 - **Limitations & Disclosures:** Care costs and expected care days are planning assumptions, not model outputs. Model 1's ROC-AUC (0.6627; `scikit-learn` HistGBDT benchmark 0.6764) is modest and intended only for fundraising prioritization with humans in the loop. **Model 2 does not beat the mean baseline** (RMSE 20.5932 vs dummy 20.5943, R² −0.0002) using binary flags alone; it is disclosed as a baseline-level composition checklist only and is never used to rank or down-rank any animal. Full AI, data, bias, and verification disclosures: [`docs/disclosures.md`](docs/disclosures.md).
 - **Exact parity:** Both models export to one 15 KB `model-weights.json`, and automated tests confirm the browser matches Python.
+
+**v2 check on official Kaggle data.** The v2 notebook was run privately on 31 December 2026 (CPU, Internet off, about 11 minutes, $0, no saved version), using the same 14,993 adoption rows and 9,912 Pawpularity rows.
+- **Model 1 (5-fold rescuer-disjoint ROC-AUC):** dummy 0.4946; logistic regression 0.6576; blend 0.661; tuned compact blend 0.6686; HistGBDT **0.677** (Brier 0.2265, ECE 0.0123). HistGBDT is a benchmark only and is **not exported to the browser**. The browser demo stays on the v1 official weights (ROC-AUC **0.6627**).
+- **Model 2 (RMSE):** average baseline 20.5943; blend 20.592; simple CPU image features plus photo tags with ridge **20.5572** (R² 0.0033); the same features with HistGBDT 20.6108. Image features were extracted for 9,912/9,912 images.
+- **Photo model conclusion:** Even lightweight CPU image features did not meaningfully beat the average baseline. The automatic check returned beats_baseline=False (baseline_level_not_used_for_ranking), so the photo model stays **baseline-level and is not used for ranking**. A pretrained image model on a GPU is a possible future step that was not taken, to stay zero-cost. Aggregate results: [v2 report](../ml/validation-report-v2.json); [screenshot](evidence/kaggle-v2-output.png).
 
 ---
 

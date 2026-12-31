@@ -53,6 +53,38 @@ node scripts/apply_kaggle_weights.mjs --dry-run ~/Downloads/model-weights.json  
 node scripts/apply_kaggle_weights.mjs ~/Downloads/model-weights.json             # back up, copy, test, screenshots, rebuild gh-pages
 ```
 
+## v2 Notebook Results on Official Kaggle Data
+[ml/pawyield_kaggle_v2.ipynb](ml/pawyield_kaggle_v2.ipynb) was run **privately** on official Kaggle competition data on **31 December 2026**, with the author's approval. It ran on CPU with Internet off, took about **11 minutes**, and cost **$0**. No Kaggle notebook version was saved. It used **14,993** adoption rows and **9,912** Pawpularity rows, and extracted simple image features (such as brightness, sharpness and colour) for **9,912/9,912** images.
+
+**The browser demo still uses the v1 official weights** (Model 1 blend ROC-AUC **0.6627**). The v2 results are for comparison only.
+
+**Model 1 — Long-Stay Risk**, v2 5-fold cross-validation, keeping each rescuer's listings in only one fold (higher ROC-AUC is better):
+
+| Model | ROC-AUC |
+| --- | --- |
+| Dummy majority | 0.4946 |
+| Logistic regression (logistic_l2) | 0.6576 |
+| Blend, 55% logistic + 45% GBDT (blend_55lr_45gbdt) | 0.661 |
+| Tuned compact blend (tuned_compact_blend_60t) | 0.6686 |
+| scikit-learn HistGBDT (sklearn_hist_gbdt) | **0.677** |
+
+HistGBDT was the best v2 long-stay model (ROC-AUC **0.677**, Brier **0.2265**, calibration error ECE **0.0123**). It is a **benchmark only and has not been exported to the browser**. This is still modest accuracy.
+
+**Model 2 — Photo Appeal**, v2 5-fold cross-validation (lower RMSE, or prediction error, is better):
+
+| Model | RMSE |
+| --- | --- |
+| Average baseline (dummy_mean) | 20.5943 |
+| Blend, 60% ridge + 40% GBDT (blend_60ridge_40gbdt) | 20.592 |
+| Simple image features + photo tags, ridge (cpu_image_plus_flags_ridge) | **20.5572** (R² **0.0033**) |
+| Simple image features + photo tags, HistGBDT (cpu_image_plus_flags_histgbdt) | 20.6108 |
+
+Even with lightweight CPU image features, the photo model did **not meaningfully beat** simply guessing the average. The automatic check did not pass (beats_baseline=False, status baseline_level_not_used_for_ranking), so the photo model remains **baseline-level and is not used for ranking**. A pretrained image model on a GPU is a possible future step that was **not taken, to stay zero-cost**.
+
+Evidence (aggregate results only): [ml/validation-report-v2.json](ml/validation-report-v2.json) and [Kaggle v2 output screenshot](docs/evidence/kaggle-v2-output.png).
+
+![Kaggle v2 output: photo model results and baseline check](docs/evidence/kaggle-v2-output.png)
+
 ## Refresh the Demo Video
 
 Once the new weights are live, this re-records the walkthrough and re-applies the recorded narration, timing and captions:
@@ -65,12 +97,13 @@ python3 scripts/rerecord_narrated_demo.py
 
 - `app/` — Zero-dependency static web app (`index.html`, `styles.css`, `app.js`, `inference.js`, `photo-analyzer.js`, `plan.js` for validation and export, `i18n.js` for EN/BM/ZH, `model-weights.json`, `sample-pets.json`)
 - `ml/train_and_export.py` — Reproducible ML training, 5-fold CV, calibration, subgroup error analysis, and JSON exporter
-- `ml/kaggle_notebook.ipynb` — Upload-ready Kaggle Notebook (v1, used for the official Kaggle run)
-- `ml/pawyield_kaggle_v2.ipynb` — CPU-only v2 Kaggle Notebook adding lightweight image-quality features, HistGBDT benchmark, and an automatic baseline gate for Model 2 (local synthetic smoke test only so far)
-- `ml/validation-report.json` — Latest CV and subgroup audit metrics
-- `tests/run_tests.mjs` — 29 automated tests covering model parity, adversarial inputs, translations, export/reset, and headless Chrome layout
+- `ml/kaggle_notebook.ipynb` — Upload-ready Kaggle Notebook (v1, source of the browser demo weights)
+- `ml/pawyield_kaggle_v2.ipynb` — CPU-only v2 Kaggle Notebook adding lightweight image-quality features, HistGBDT benchmark, and an automatic baseline gate for Model 2 (run privately on official Kaggle data on 31 December 2026; results above)
+- `ml/validation-report.json` — v1 CV and subgroup audit metrics for the weights used in the browser demo
+- `ml/validation-report-v2.json` — v2 official Kaggle CV metrics (comparison only)
+- `tests/run_tests.mjs` — 33 automated tests covering model parity, adversarial inputs, translations, export/reset, and headless Chrome layout
 - `tests/browser.mjs`, `tests/capture_screenshots.mjs` — dependency-free headless Chrome driver and screenshot capture
-- `docs/` — `disclosures.md` (AI, data, and model-limit disclosures), demo screenshots, Kaggle cover, YouTube thumbnail, `kaggle-writeup.md`, `kaggle-run-guide.md` (beginner Kaggle run + refresh steps), `youtube-metadata.md` (video title, description, tags, visibility), `narration-script-final.md` (recorded narration) and `pawyield-demo-captions.srt` (timed captions)
+- `docs/` — `disclosures.md` (AI, data, and model-limit disclosures), `evidence/kaggle-v2-output.png` (v2 Kaggle output screenshot), demo screenshots, Kaggle cover, YouTube thumbnail, `kaggle-writeup.md`, `kaggle-run-guide.md` (beginner Kaggle run + refresh steps), `youtube-metadata.md` (video title, description, tags, visibility), `narration-script-final.md` (recorded narration) and `pawyield-demo-captions.srt` (timed captions)
 - `scripts/record_silent_demo` — records a silent, captioned 2:40 headless-Chrome walkthrough of the live site following a 15-shot cue sheet (output goes outside the repo)
 - `scripts/rerecord_narrated_demo.py` and `scripts/v2-edit-plan.json` — re-record the walkthrough and re-apply the v2 narration timing, audio and captions
 - `scripts/make_media_gallery.py` — builds the Kaggle cover and YouTube thumbnail from the current screenshots

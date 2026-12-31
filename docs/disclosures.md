@@ -22,6 +22,8 @@ This document summarizes how AI tools, data, and models are used in **PawYield A
 
 ## 3. Model Metrics & Honest Limitations
 
+The following Model 1 and Model 2 results are from the **v1 notebook**, whose weights the browser demo still uses.
+
 ### Model 1 — Long-Stay Risk (`AdoptionSpeed >= 3`)
 Evaluated on **5-fold rescuer-disjoint cross-validation** grouped by `RescuerID` (seed 42, zero train/validation rescuer overlap):
 - **Browser-exported blend (55% L2 Logistic + 45% Compact GBDT):** ROC-AUC **0.6627**, Log-loss **0.6524**, Brier **0.2302**, Calibration ECE **0.0180**, Top-10% lift **1.493×**, Ordinal QWK (0–4) **0.3101**.
@@ -32,7 +34,36 @@ Evaluated on **5-fold rescuer-disjoint cross-validation** grouped by `RescuerID`
 Evaluated on **5-fold shuffled CV** (seed 43) using only the 12 binary metadata flags in `train.csv` (no image pixels):
 - **Browser-exported blend (60% Ridge + 40% Compact GBDT):** RMSE **20.5932**, MAE **15.4217**, R² **−0.0002** vs dummy mean RMSE **20.5943** (R² −0.0003).
 - **Honest limit:** **Model 2 does not beat the mean baseline** on official Kaggle data. The 12 binary composition flags alone carry negligible predictive signal for Pawpularity. Therefore, the Photo Appeal tab is explicitly disclosed as **baseline-level / composition checklist only** and is **never used to rank, hide, or down-rank any animal**.
-- **Next experiment (`ml/pawyield_kaggle_v2.ipynb`):** A CPU-only, Internet-off v2 notebook has been prepared to test lightweight Pillow/NumPy image-quality features (`64×64` thumbnails) and an automatic baseline gate; it has only been smoke-tested on synthetic data locally and has **not** yet been run on official Kaggle data.
+
+### v2 Notebook Results on Official Kaggle Data
+[ml/pawyield_kaggle_v2.ipynb](../ml/pawyield_kaggle_v2.ipynb) was run **privately** on official Kaggle competition data on **31 December 2026**, with the author's approval. It ran on CPU with Internet off, took about **11 minutes**, and cost **$0**. No Kaggle notebook version was saved. It used **14,993** adoption rows and **9,912** Pawpularity rows, and extracted simple image features (such as brightness, sharpness and colour) for **9,912/9,912** images.
+
+**The browser demo still uses the v1 official weights** (Model 1 blend ROC-AUC **0.6627**). The v2 results are for comparison only.
+
+**Model 1 — Long-Stay Risk**, v2 5-fold cross-validation, keeping each rescuer's listings in only one fold (higher ROC-AUC is better):
+
+| Model | ROC-AUC |
+| --- | --- |
+| Dummy majority | 0.4946 |
+| Logistic regression (logistic_l2) | 0.6576 |
+| Blend, 55% logistic + 45% GBDT (blend_55lr_45gbdt) | 0.661 |
+| Tuned compact blend (tuned_compact_blend_60t) | 0.6686 |
+| scikit-learn HistGBDT (sklearn_hist_gbdt) | **0.677** |
+
+HistGBDT was the best v2 long-stay model (ROC-AUC **0.677**, Brier **0.2265**, calibration error ECE **0.0123**). It is a **benchmark only and has not been exported to the browser**. This is still modest accuracy.
+
+**Model 2 — Photo Appeal**, v2 5-fold cross-validation (lower RMSE, or prediction error, is better):
+
+| Model | RMSE |
+| --- | --- |
+| Average baseline (dummy_mean) | 20.5943 |
+| Blend, 60% ridge + 40% GBDT (blend_60ridge_40gbdt) | 20.592 |
+| Simple image features + photo tags, ridge (cpu_image_plus_flags_ridge) | **20.5572** (R² **0.0033**) |
+| Simple image features + photo tags, HistGBDT (cpu_image_plus_flags_histgbdt) | 20.6108 |
+
+Even with lightweight CPU image features, the photo model did **not meaningfully beat** simply guessing the average. The automatic check did not pass (beats_baseline=False, status baseline_level_not_used_for_ranking), so the photo model remains **baseline-level and is not used for ranking**. A pretrained image model on a GPU is a possible future step that was **not taken, to stay zero-cost**.
+
+Evidence (aggregate results only): [ml/validation-report-v2.json](../ml/validation-report-v2.json) and [Kaggle v2 output screenshot](evidence/kaggle-v2-output.png).
 
 ### Calibration, Bias & Human-in-the-Loop Safeguards
 - **Subgroup audit (Model 1 out-of-fold):** Checked across 6 groups (dogs, cats, young <12m, adult/senior 24m+, medical needs, zero photos). The largest calibration gap is **zero-photo listings** (n=341, predicted 67.2% vs actual 72.4%), which also have the weakest ranking (ROC-AUC **0.5844**).
@@ -46,5 +77,5 @@ Evaluated on **5-fold shuffled CV** (seed 43) using only the 12 binary metadata 
 
 - **No real shelter pilot or live users:** No real shelters, rescuers, or donors have been onboarded or tested with real funds.
 - **No live payment or PetFinder.my integration:** FPX / DuitNow QR / Stripe MY payout routing and PetFinder.my listing sync are architectural designs, not live integrations.
-- **v2 Kaggle notebook unrun on official data:** `ml/pawyield_kaggle_v2.ipynb` has only passed a local synthetic smoke test; official Kaggle CPU results are pending.
+- **Pretrained image model:** Not tested. It remains a possible future step and was not taken, to stay zero-cost. The private v2 run is recorded through the saved aggregate report and screenshot; no Kaggle notebook version was saved.
 - **Demo video & live GitHub Pages:** The live GitHub Pages site and narrated video v2 still reflect the earlier synthetic-weights build until approved for push, republish, and video refresh.
