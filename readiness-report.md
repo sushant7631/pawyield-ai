@@ -1,5 +1,7 @@
 # PawYield AI — Readiness Report
 
+> **Updated 1 January 2027:** The report below records the checks of 28 December 2026. Since then, official Kaggle weights were deployed, the v3 video was recorded, and the gallery images were refreshed. Use [docs/kaggle-writeup.md](docs/kaggle-writeup.md) for the current write-up. Remaining approval gates: save and make the Kaggle notebook public, upload the video to YouTube as Unlisted, and submit the Kaggle write-up.
+
 PetFinder.my - AI Fur Good (Kaggle). Prepared Monday 28 December 2026 (AEDT).
 Deadline: Monday 1 March 2027, 10:59 AM AEDT. Safe target: Sunday 28 February 2027, 6:00 PM AEDT.
 

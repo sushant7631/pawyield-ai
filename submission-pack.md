@@ -1,5 +1,7 @@
 # PawYield AI — Competition Submission Pack (PetFinder.my - AI Fur Good 2027)
 
+> **Updated 1 January 2027:** This is the earlier submission pack, kept for reference. Some statements and the write-up below are out of date. Use [docs/kaggle-writeup.md](docs/kaggle-writeup.md) as the current paste-ready Kaggle write-up, [docs/youtube-metadata.md](docs/youtube-metadata.md) for video metadata, and ml/pawyield_kaggle_v2.ipynb for Kaggle. The live site and v3 video use official Kaggle weights. The cover, thumbnail and screenshots were refreshed on 1 January 2027.
+
 - **Project Title:** PawYield AI — Zero-Cost Smart Fundraising & Micro-Sponsorship Engine for PetFinder.my
 - **Target Tracks:** Main Track ($35,000 pool) + **Budget Deployment Award ($5,000)** (secondary fit: Community Engagement Award)
 - **License:** MIT (code) / CC BY 4.0 (written documentation)

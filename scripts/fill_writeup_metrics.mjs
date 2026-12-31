@@ -81,6 +81,10 @@ ${v2[0].toUpperCase() + v2.slice(1)}.
 const text = fs.readFileSync(source, "utf8");
 const start = text.indexOf("### 5."), end = text.indexOf("### 6.");
 if (start < 0 || end < 0) { console.error("Could not find sections 5 and 6."); process.exit(1); }
+if (!text.slice(start, end).startsWith("### 5. Data Science, 5-Fold Validation & Honest Error Analysis")) {
+  console.error("The current write-up already contains the official metrics. Edit docs/kaggle-writeup.md directly; nothing was written.");
+  process.exit(1);
+}
 const filled = text.slice(0, start) + section + text.slice(end);
 fs.writeFileSync(out, filled);
 const words = filled.split(/\s+/).filter((t) => /[A-Za-z0-9]/.test(t)).length;

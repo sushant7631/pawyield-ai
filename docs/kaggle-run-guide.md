@@ -1,5 +1,9 @@
 # PawYield AI — Kaggle Notebook Run Guide
 
+> **Current submission notebook (1 January 2027):** For the competition submission, import **ml/pawyield_kaggle_v2.ipynb** into the existing private notebook at https://www.kaggle.com/code/sushant7631/notebook5a1c420728/edit. Attach the competition data, use CPU and Internet off, then Save & Run All while keeping the notebook private. The previous v2 run took about 11 minutes. Check that both datasets show official_kaggle, with 14,993 adoption rows and 9,912 Pawpularity rows. The last cell must print DEPLOYED v1 MODEL with ROC-AUC 0.6627. Keep the live app weights unchanged. Make the notebook public only after Sushant approves.
+>
+> The rest of this guide describes the original v1 training and weight-installation workflow. That installation has already been completed; the official weights are live.
+
 This guide is for running the PawYield AI training notebook on Kaggle once, downloading the trained `model-weights.json`, and refreshing the web app with one command.
 
 You do **not** need to write any code. Nothing here submits the competition entry.

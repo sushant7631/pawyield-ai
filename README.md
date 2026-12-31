@@ -43,7 +43,7 @@ node tests/capture_screenshots.mjs
 PAWYIELD_OUTPUT_DIR=/tmp/pawyield-check python3 ml/train_and_export.py
 ```
 Without `PAWYIELD_OUTPUT_DIR`, a local run overwrites `app/model-weights.json`.
-- **On Kaggle:** Upload `ml/kaggle_notebook.ipynb`, attach the `petfinder-ai-fur-good` competition dataset, and click **Run All**. It finds the starter CSVs under `/kaggle/input/` (including `/kaggle/input/petfinder-adoption-prediction/train/train.csv` and other folder layouts), runs leakage-checked rescuer-disjoint 5-fold CV + `scikit-learn` benchmarks + subgroup audits, and writes `/kaggle/working/model-weights.json` plus a paste-ready metrics summary. Step-by-step: [`docs/kaggle-run-guide.md`](docs/kaggle-run-guide.md).
+- **On Kaggle (original v1 notebook):** Upload `ml/kaggle_notebook.ipynb`, attach the `petfinder-ai-fur-good` competition dataset, and click **Run All**. It finds the starter CSVs under `/kaggle/input/` (including `/kaggle/input/petfinder-adoption-prediction/train/train.csv` and other folder layouts), runs leakage-checked rescuer-disjoint 5-fold CV + `scikit-learn` benchmarks + subgroup audits, and writes `/kaggle/working/model-weights.json` plus a paste-ready metrics summary. Step-by-step: [`docs/kaggle-run-guide.md`](docs/kaggle-run-guide.md).
 - **Locally:** Falls back cleanly to a documented synthetic PetFinder-schema dataset (zero real/private PII, zero scraped data, zero Kaggle CSV redistribution).
 
 ## Refresh the App with Kaggle-Trained Weights
@@ -57,6 +57,8 @@ node scripts/apply_kaggle_weights.mjs ~/Downloads/model-weights.json            
 [ml/pawyield_kaggle_v2.ipynb](ml/pawyield_kaggle_v2.ipynb) was run **privately** on official Kaggle competition data on **31 December 2026**, with the author's approval. It ran on CPU with Internet off, took about **11 minutes**, and cost **$0**. No Kaggle notebook version was saved. It used **14,993** adoption rows and **9,912** Pawpularity rows, and extracted simple image features (such as brightness, sharpness and colour) for **9,912/9,912** images.
 
 **The browser demo still uses the v1 official weights** (Model 1 blend ROC-AUC **0.6627**). The v2 results are for comparison only.
+
+The v2 experiments use a different set of Model 1 features, and their exported weights cannot be installed in the browser app. The final section of the v2 notebook therefore reruns the original v1 training code, so one Kaggle notebook reproduces both the v2 experiments and the exact live models.
 
 **Model 1 — Long-Stay Risk**, v2 5-fold cross-validation, keeping each rescuer's listings in only one fold (higher ROC-AUC is better):
 
