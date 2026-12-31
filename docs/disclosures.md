@@ -40,6 +40,8 @@ Evaluated on **5-fold shuffled CV** (seed 43) using only the 12 binary metadata 
 
 **The browser demo still uses the v1 official weights** (Model 1 blend ROC-AUC **0.6627**). The v2 results are for comparison only.
 
+The v2 experiments use a different set of Model 1 features, and their exported weights cannot be installed in the browser app. The final section of the v2 notebook therefore reruns the original v1 training code, so one Kaggle notebook reproduces both the v2 experiments and the exact live models.
+
 **Model 1 — Long-Stay Risk**, v2 5-fold cross-validation, keeping each rescuer's listings in only one fold (higher ROC-AUC is better):
 
 | Model | ROC-AUC |
@@ -78,4 +80,4 @@ Evidence (aggregate results only): [ml/validation-report-v2.json](../ml/validati
 - **No real shelter pilot or live users:** No real shelters, rescuers, or donors have been onboarded or tested with real funds.
 - **No live payment or PetFinder.my integration:** FPX / DuitNow QR / Stripe MY payout routing and PetFinder.my listing sync are architectural designs, not live integrations.
 - **Pretrained image model:** Not tested. It remains a possible future step and was not taken, to stay zero-cost. The private v2 run is recorded through the saved aggregate report and screenshot; no Kaggle notebook version was saved.
-- **Demo video & live GitHub Pages:** The live GitHub Pages site and narrated video v2 still reflect the earlier synthetic-weights build until approved for push, republish, and video refresh.
+- **Demo video & live GitHub Pages:** The live GitHub Pages site serves the official Kaggle weights. The narrated video v3 shows that live site. The cover image, thumbnail and product screenshots were refreshed on 1 January 2027 to match it. The video has not been uploaded to YouTube.
