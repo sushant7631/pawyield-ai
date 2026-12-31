@@ -1,11 +1,11 @@
 # PawYield AI — YouTube demo video metadata
 
-**Checked:** Monday 28 December 2026 (Sydney, AEDT)
+**Checked:** Monday 28 December 2026 (Sydney, AEDT); draft updated Thursday 31 December 2026 (Sydney, AEDT) after the official Kaggle weights went live
 **Sources checked:**
 - Competition overview: https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview
 - Official rules: https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules
 
-Nothing has been uploaded to YouTube. Uploading needs Sushant's approval.
+**DRAFT ONLY.** Nothing has been uploaded to YouTube. Uploading needs Sushant's separate approval.
 
 ## What the official rules say about the demo video
 
@@ -30,13 +30,13 @@ Public is **not** mandatory for eligibility or winning under the official rules,
 
 | Item | File |
 | --- | --- |
-| Video | `/workspace/petfinder-media/narrated-demo/pawyield-narrated-demo-v2.mp4` (2:38.97, 1920×1080, 30 fps, H.264 + AAC) |
-| Captions (English) | `/workspace/petfinder-media/narrated-demo/pawyield-narration-v2.srt` (copy in `docs/pawyield-demo-captions.srt`) |
+| Video | `/workspace/petfinder-media/narrated-demo/pawyield-narrated-demo-v3.mp4` (2:38.97, 1920×1080, 30 fps, H.264 + AAC) |
+| Captions (English) | `/workspace/petfinder-media/narrated-demo/pawyield-narration-v3.srt` (same text as v2) |
 | Thumbnail | `docs/youtube-thumbnail-1280x720.png` (1280×720) |
 
-Upload the clean video and add the `.srt` as English subtitles in YouTube Studio. The burned-in copy `/workspace/petfinder-media/narrated-demo/pawyield-narrated-demo-v2-burned-in.mp4` is a preview.
+Upload the clean video and add the `.srt` as English subtitles in YouTube Studio. The burned-in copy `/workspace/petfinder-media/narrated-demo/pawyield-narrated-demo-v3-burned-in.mp4` is a preview.
 
-This version still shows the synthetic-data banner. After the Kaggle weights are live, run `python3 scripts/rerecord_narrated_demo.py` and upload `/workspace/petfinder-media/narrated-demo-refresh/pawyield-narrated-demo.mp4` instead. The timing and chapters stay the same.
+v3 was re-recorded on 31 December 2026 against the live site with the official Kaggle weights. It shows the official-data banner and the Model 2 baseline-level note, and no longer shows the old synthetic-weights notice. The voice track is the same one used in v2, copied unchanged (see `/workspace/petfinder-media/narrated-demo/pawyield-narration-qa-v3.md`). The timing and chapters are the same as v2.
 
 ## Title
 
@@ -51,16 +51,23 @@ PawYield AI is a browser-only fundraising and micro-sponsorship planner for anim
 0:29 Model 1: long-stay risk and the reasons behind the score
 0:44 Fresh inputs, input validation and Reset Demo
 1:05 Sponsor a care milestone, Integrity Guard and digital certificate
-1:32 Photo Appeal: ranked photo fixes and photo upload
+1:32 Photo Appeal: photo checklist and photo upload
 1:50 PawBoost rescue card and Sponsor Portfolio Optimizer
 2:15 CSV action plan, ML validation and operating cost
 
 Live demo: https://sushant7631.github.io/pawyield-ai/
 Source code (MIT): https://github.com/sushant7631/pawyield-ai
-Public Kaggle Notebook: [PLACEHOLDER — add the public notebook link after the Kaggle run]
+Disclosures and limitations: https://github.com/sushant7631/pawyield-ai/blob/main/docs/disclosures.md
+Kaggle Notebook: [PLACEHOLDER — link will be added after Sushant approves making the notebook public]
 
-All shelter profiles are fictional and all payments are simulated sandbox examples. No data is scraped from PetFinder.my.
-Model status: [PLACEHOLDER — replace after the Kaggle run with: "The models were trained and validated on the official Kaggle starter datasets." and the metrics printed by the notebook. The current version uses weights trained on documented synthetic test data.]
+Model status: the demo uses weights trained and validated on the official Kaggle competition data, inside Kaggle.
+- Model 1 (long-stay risk): 5-fold CV ROC-AUC 0.6627, Brier 0.2302, calibration error ECE 0.0180. A scikit-learn HistGBDT benchmark reached ROC-AUC 0.677 but is not used in the browser demo.
+- Model 2 (photo appeal) is baseline-level: on the official data its best result was RMSE 20.56 vs 20.59 for simply guessing the average (R² 0.003). It is shown only as a photo checklist and is not used to rank or down-rank any animal.
+Accuracy is modest, and people make the final decisions.
+
+All shelter profiles and sample pets in the demo are fictional, and all payments, pledges and sponsorships are simulated sandbox examples. No real money moves, and no data is scraped from PetFinder.my.
+
+AI and voice disclosure: the code, tests and documentation were developed with the help of AI coding tools and reviewed by me. The narration is my own recorded voice; no voice cloning, synthetic voice or altered wording was used.
 ```
 
 ## Tags
@@ -69,11 +76,13 @@ PawYield AI, PetFinder.my, AI Fur Good, Kaggle, animal shelter fundraising, pet 
 
 ## Upload checklist (for Sushant, after approval)
 
-- [x] Narration recorded by Sushant, polished and synced (v2)
+- [x] Narration recorded by Sushant, polished and synced (v2); v3 reuses the same voice track unchanged
 - [x] Length 2:38.97, under 3:00
 - [x] Captions checked against the audio (`pawyield-narration-qa-v2.md`)
 - [x] Thumbnail ready
-- [ ] Confirm the 1:30 caption "nothing is saved" (the script said "shipped")
-- [ ] Real Kaggle weights deployed and the walkthrough re-recorded with `python3 scripts/rerecord_narrated_demo.py`
-- [ ] Description placeholders replaced with the notebook link and the real Kaggle metrics
+- [x] 1:30 caption "nothing is saved" confirmed by Sushant on 30 Dec 2026
+- [x] Real Kaggle weights deployed and the walkthrough re-recorded as v3 (31 Dec 2026)
+- [x] Description draft filled in with the real Kaggle metrics and disclosures
+- [ ] Kaggle Notebook link added after Sushant approves making the notebook public
+- [ ] Sushant reviews this draft
 - [ ] Visibility set to **Unlisted**
