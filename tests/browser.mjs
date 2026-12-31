@@ -62,7 +62,7 @@ export async function launchChrome() {
   return {
     errors, downloads, send, evaluate, waitFor, sleep,
     viewport: (width, height, scale = 1, mobile = false) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile }),
-    async goto(url) { await send("Page.navigate", { url }); await waitFor("document.body && document.body.dataset.ready === 'true'"); },
+    async goto(url, timeout = 8000) { await send("Page.navigate", { url }); await waitFor("document.body && document.body.dataset.ready === 'true'", timeout); },
     async key(key) {
       const codes = { ArrowRight: 39, ArrowLeft: 37, Home: 36, End: 35, Tab: 9, Enter: 13 };
       for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode: codes[key] });

@@ -101,7 +101,7 @@ This one command:
 2. Backs up the current `app/model-weights.json` into `backups/`.
 3. Copies the new file to `app/model-weights.json`.
 4. Runs `node tests/run_tests.mjs`.
-5. Starts the local app and refreshes the screenshots in `docs/`.
+5. Starts the local app and refreshes the screenshots, Kaggle cover and YouTube thumbnail in `docs/`.
 6. Rebuilds the local `gh-pages` branch.
 7. Prints the CV metrics to paste into `submission-pack.md`.
 
@@ -111,7 +111,13 @@ If the tests fail, the script puts the previous weights back automatically.
 
 ## Part D — Update the writeup numbers
 
-1. Open `submission-pack.md`.
+Quickest way: run `node scripts/fill_writeup_metrics.mjs ~/Downloads/model-weights.json`. It writes `docs/kaggle-writeup-final.md` with Section 5 filled from the trained weights and checks the 1,500-word limit. Read it through, add the YouTube and notebook links, and copy it into `submission-pack.md`.
+
+Before that, look at notebook sections 4 to 6. If a single model clearly beats the blend, say so in the writeup or adjust the blend before publishing.
+
+By hand:
+
+1. Open `submission-pack.md` (and keep `docs/kaggle-writeup.md` the same).
 2. Find **Section 1, part 5: "Data Science, 5-Fold Validation & Honest Error Analysis"**.
 3. Replace the lines that say the numbers come from local synthetic test data with the metrics printed by the script (or from `metrics-summary.txt`).
 4. Use only the numbers printed from the official Kaggle run. Do not reuse the synthetic numbers.
@@ -147,6 +153,18 @@ It does not submit anything to Kaggle.
 
 ---
 
+## Part F — Refresh the demo video (one command)
+
+After the new weights are live on GitHub Pages:
+
+```bash
+python3 scripts/rerecord_narrated_demo.py
+```
+
+This takes about 5 minutes. It records the walkthrough again and reuses your existing narration, timing and captions. The new video is `/workspace/petfinder-media/narrated-demo-refresh/pawyield-narrated-demo.mp4`, and `qa.md` in the same folder lists the checks. Nothing is uploaded.
+
+---
+
 ## Quick checklist
 
 - [ ] Competition rules accepted on Kaggle
@@ -158,3 +176,5 @@ It does not submit anything to Kaggle.
 - [ ] Real apply finished, tests passed, screenshots refreshed
 - [ ] `submission-pack.md` updated with the printed Kaggle metrics
 - [ ] Changes committed locally, then `bash tests/build_gh_pages.sh`
+- [ ] New weights published to GitHub Pages (after approval)
+- [ ] Demo video refreshed with `python3 scripts/rerecord_narrated_demo.py`

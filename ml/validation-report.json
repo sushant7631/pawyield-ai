@@ -1,113 +1,133 @@
 {
-  "runtime_sec": 5.31,
-  "weights_size_bytes": 14595,
+  "runtime_sec": 10.65,
+  "weights_size_bytes": 15251,
   "data_sources": {
-    "adoption_model": "synthetic_petfinder_schema_local_verification",
-    "pawpularity_model": "synthetic_pawpularity_schema_local_verification",
+    "adoption_model": "official_kaggle:/kaggle/input/competitions/petfinder-ai-fur-good/petfinder-adoption-prediction/train/train.csv",
+    "pawpularity_model": "official_kaggle:/kaggle/input/competitions/petfinder-ai-fur-good/petfinder-pawpularity-score/train.csv",
     "adoption_rows": 14993,
     "pawpularity_rows": 9912
   },
   "model_1_cv": {
     "dummy_majority": {
-      "roc_auc": 0.5,
-      "log_loss": 0.678,
-      "brier_score": 0.2425,
-      "calibration_ece": 0.0,
-      "top_decile_lift": 1.006
+      "roc_auc": 0.4822,
+      "log_loss": 0.6934,
+      "brier_score": 0.2501,
+      "calibration_ece": 0.0181,
+      "top_decile_lift": 0.975,
+      "qwk_binary_at_0_5": -0.0291
     },
     "heuristic_age_photo_health": {
-      "roc_auc": 0.615,
-      "log_loss": 0.7062,
-      "brier_score": 0.2562,
-      "calibration_ece": 0.154,
-      "top_decile_lift": 1.358
+      "roc_auc": 0.6112,
+      "log_loss": 0.692,
+      "brier_score": 0.2493,
+      "calibration_ece": 0.085,
+      "top_decile_lift": 1.211,
+      "qwk_binary_at_0_5": 0.0893
     },
     "logistic_l2": {
-      "roc_auc": 0.6617,
-      "log_loss": 0.6372,
-      "brier_score": 0.2236,
-      "calibration_ece": 0.008,
-      "top_decile_lift": 1.395
+      "roc_auc": 0.6541,
+      "log_loss": 0.6567,
+      "brier_score": 0.2322,
+      "calibration_ece": 0.0176,
+      "top_decile_lift": 1.462,
+      "qwk_binary_at_0_5": 0.2302
     },
     "compact_gbdt": {
-      "roc_auc": 0.6494,
-      "log_loss": 0.6469,
-      "brier_score": 0.2278,
-      "calibration_ece": 0.0334,
-      "top_decile_lift": 1.399
+      "roc_auc": 0.659,
+      "log_loss": 0.6549,
+      "brier_score": 0.2314,
+      "calibration_ece": 0.0284,
+      "top_decile_lift": 1.488,
+      "qwk_binary_at_0_5": 0.2211
     },
     "blend_55lr_45gbdt": {
-      "roc_auc": 0.6616,
-      "log_loss": 0.6386,
-      "brier_score": 0.2241,
-      "calibration_ece": 0.0197,
-      "top_decile_lift": 1.4
+      "roc_auc": 0.6627,
+      "log_loss": 0.6524,
+      "brier_score": 0.2302,
+      "calibration_ece": 0.018,
+      "top_decile_lift": 1.493,
+      "qwk_binary_at_0_5": 0.238
     }
   },
   "model_1_subgroups": {
     "dogs": {
-      "count": 8118,
-      "actual_long_stay_rate": 0.6116,
-      "pred_mean_risk": 0.6039,
-      "roc_auc": 0.6571,
-      "brier_score": 0.2209
+      "count": 8132,
+      "actual_long_stay_rate": 0.5365,
+      "pred_mean_risk": 0.5316,
+      "roc_auc": 0.6624,
+      "brier_score": 0.2299
     },
     "cats": {
-      "count": 6875,
-      "actual_long_stay_rate": 0.5577,
-      "pred_mean_risk": 0.5677,
-      "roc_auc": 0.6617,
-      "brier_score": 0.2279
+      "count": 6861,
+      "actual_long_stay_rate": 0.4508,
+      "pred_mean_risk": 0.4613,
+      "roc_auc": 0.6521,
+      "brier_score": 0.2305
     },
     "young_under_12m": {
-      "count": 11190,
-      "actual_long_stay_rate": 0.55,
-      "pred_mean_risk": 0.5536,
-      "roc_auc": 0.6443,
-      "brier_score": 0.2318
+      "count": 11244,
+      "actual_long_stay_rate": 0.4605,
+      "pred_mean_risk": 0.4651,
+      "roc_auc": 0.6434,
+      "brier_score": 0.2328
     },
     "adult_senior_24m_plus": {
-      "count": 1521,
-      "actual_long_stay_rate": 0.76,
-      "pred_mean_risk": 0.7364,
-      "roc_auc": 0.5928,
-      "brier_score": 0.1795
+      "count": 2192,
+      "actual_long_stay_rate": 0.5999,
+      "pred_mean_risk": 0.5897,
+      "roc_auc": 0.6667,
+      "brier_score": 0.2221
     },
     "medical_needs": {
-      "count": 613,
-      "actual_long_stay_rate": 0.7357,
-      "pred_mean_risk": 0.6933,
-      "roc_auc": 0.6724,
-      "brier_score": 0.1827
+      "count": 515,
+      "actual_long_stay_rate": 0.5709,
+      "pred_mean_risk": 0.5418,
+      "roc_auc": 0.6794,
+      "brier_score": 0.224
     },
     "zero_photos": {
-      "count": 384,
-      "actual_long_stay_rate": 0.862,
-      "pred_mean_risk": 0.8109,
-      "roc_auc": 0.6562,
-      "brier_score": 0.1161
+      "count": 341,
+      "actual_long_stay_rate": 0.7243,
+      "pred_mean_risk": 0.6723,
+      "roc_auc": 0.5844,
+      "brier_score": 0.2005
     }
   },
+  "model_1_ordinal_adoption_speed_qwk": 0.3101,
   "model_2_cv": {
     "dummy_mean": {
-      "rmse": 18.753,
-      "mae": 14.9797,
-      "r2": -0.0001
+      "rmse": 20.5943,
+      "mae": 15.4287,
+      "r2": -0.0003
     },
     "ridge_l2": {
-      "rmse": 18.061,
-      "mae": 14.4718,
-      "r2": 0.0723
+      "rmse": 20.6014,
+      "mae": 15.4288,
+      "r2": -0.001
     },
     "compact_gbdt": {
-      "rmse": 18.1333,
-      "mae": 14.5063,
-      "r2": 0.0649
+      "rmse": 20.589,
+      "mae": 15.418,
+      "r2": 0.0002
     },
     "blend_60ridge_40gbdt": {
-      "rmse": 18.0682,
-      "mae": 14.4687,
-      "r2": 0.0716
+      "rmse": 20.5932,
+      "mae": 15.4217,
+      "r2": -0.0002
+    }
+  },
+  "cv_scheme": {
+    "model_1_long_stay": "5-fold rescuer-disjoint CV grouped by RescuerID (seed 42)",
+    "model_2_pawpularity": "5-fold shuffled row CV (seed 43)",
+    "leakage_audit_model_1": {
+      "rows_validated_once": true,
+      "train_validation_overlap": 0,
+      "groups_shared_between_train_and_validation": 0
+    },
+    "leakage_audit_model_2": {
+      "rows_validated_once": true,
+      "train_validation_overlap": 0,
+      "groups_shared_between_train_and_validation": null
     }
   }
 }

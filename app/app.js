@@ -225,12 +225,27 @@ function renderPhotoFlags() {
   }));
 }
 
+function model2BeatsBaseline() {
+  const m2 = weights.model_2_pawpularity;
+  if (typeof m2.beats_baseline === "boolean") return m2.beats_baseline;
+  const cv = m2.cv_metrics_5fold || {};
+  const b2 = cv.blend_60ridge_40gbdt;
+  const d2 = cv.dummy_mean;
+  if (!b2 || !d2) return false;
+  return (d2.rmse - b2.rmse >= 0.15) && (b2.r2 >= 0.01);
+}
+
 function updatePhotoAnalysis() {
   if (!weights) return;
   const res = analyzePhotoCounterfactuals(weights, photoFlags);
+  const cv2 = weights.model_2_pawpularity.cv_metrics_5fold;
+  const b2 = cv2.blend_60ridge_40gbdt;
+  const d2 = cv2.dummy_mean;
   $("outPawScore").textContent = res.score.toFixed(1);
   $("outPawBestFix").textContent = res.recommendations.length ? t("pts", { n: res.recommendations[0].upliftPoints }) : t("optimal");
-  $("pawNote").textContent = t("pawNote", { r2: weights.model_2_pawpularity.cv_metrics_5fold.blend_60ridge_40gbdt.r2 });
+  $("pawNote").textContent = model2BeatsBaseline()
+    ? t("pawNote", { r2: b2.r2 })
+    : t("pawNoteBaseline", { rmse: b2.rmse.toFixed(2), dummy: d2.rmse.toFixed(2), r2: b2.r2 });
   $("photoRecsList").innerHTML = res.recommendations.length
     ? res.recommendations.slice(0, 5).map((r) => `<li class="rec-item"><span><strong>${esc(t("f_" + r.flag))}:</strong> ${esc(t(r.tipKey))}</span><strong class="num">${esc(t("pts", { n: r.upliftPoints }))}</strong></li>`).join("")
     : `<li class="rec-item"><span>${esc(t("noRecs"))}</span></li>`;
@@ -347,7 +362,14 @@ function exportPlan(kind) {
 function renderValidationTables() {
   const ds = weights.data_sources;
   const synthetic = [ds.adoption_model, ds.pawpularity_model].some((s) => String(s).startsWith("synthetic"));
-  $("modelSourceBanner").textContent = t(synthetic ? "srcSynthetic" : "srcOfficial");
+  const b1 = weights.model_1_long_stay.cv_metrics_5fold.blend_55lr_45gbdt;
+  const b2 = weights.model_2_pawpularity.cv_metrics_5fold.blend_60ridge_40gbdt;
+  const d2 = weights.model_2_pawpularity.cv_metrics_5fold.dummy_mean;
+  $("modelSourceBanner").textContent = synthetic
+    ? t("srcSynthetic")
+    : model2BeatsBaseline()
+      ? t("srcOfficial", { auc: b1.roc_auc.toFixed(4), brier: b1.brier_score.toFixed(4), ece: b1.calibration_ece.toFixed(4) })
+      : t("srcOfficialBaselinePhoto", { auc: b1.roc_auc.toFixed(4), brier: b1.brier_score.toFixed(4), ece: b1.calibration_ece.toFixed(4), rmse: b2.rmse.toFixed(2), dummy: d2.rmse.toFixed(2), r2: b2.r2 });
   $("dataSourceNote").textContent = t("cvSource", { n1: fmt(ds.adoption_rows), n2: fmt(ds.pawpularity_rows), src: t(synthetic ? "srcShortSyn" : "srcShortOff") });
   const row = (label, cells, hl) => `<tr${hl ? ' class="hl"' : ""}><th scope="row">${esc(label)}</th>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
   $("cvTable1").innerHTML = Object.entries(weights.model_1_long_stay.cv_metrics_5fold).map(([k, v]) => row(t("m_" + k), [v.roc_auc, v.log_loss, v.brier_score, v.calibration_ece, v.top_decile_lift + "×"], k.startsWith("blend"))).join("");

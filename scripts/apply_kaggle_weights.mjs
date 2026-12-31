@@ -151,7 +151,7 @@ for (const k of ["adoption_rows", "pawpularity_rows"]) {
 
 const m1 = w.model_1_long_stay || {};
 const m2 = w.model_2_pawpularity || {};
-for (const k of ["blend_weights", "features", "logistic", "gbdt", "cv_metrics_5fold", "reference_cases"]) {
+for (const k of ["blend_weights", "features", "logistic", "gbdt", "cv_metrics_5fold", "subgroup_analysis", "reference_cases"]) {
   if (!(k in m1)) err("missing model_1_long_stay." + k);
 }
 for (const k of ["blend_weights", "features", "flag_columns", "ridge", "gbdt", "cv_metrics_5fold", "reference_cases"]) {
@@ -313,6 +313,10 @@ if (!SKIP_SHOTS) {
     srv.kill();
   }
   if (!shotOk) restore("Screenshot capture failed.");
+  // Refresh the Kaggle cover and YouTube thumbnail so they match the new weights.
+  if (fs.existsSync(path.join(ROOT, "scripts", "make_media_gallery.py")) && !run("python3", ["scripts/make_media_gallery.py"])) {
+    console.log("WARNING: could not refresh the cover and thumbnail (needs Python 3 with Pillow).");
+  }
 }
 
 if (!run("bash", ["tests/build_gh_pages.sh"])) restore("Rebuilding local gh-pages failed.");

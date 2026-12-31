@@ -737,20 +737,33 @@ def _group_column(df: pd.DataFrame, candidates: List[str]) -> Tuple[np.ndarray |
 # 5. Main Training, 5-Fold CV, Subgroup Analysis & Export
 # ---------------------------------------------------------------------------
 
+# Out-of-fold predictions kept in memory so the notebook can chart them.
+# They are never written to disk.
+ANALYSIS: Dict[str, Any] = {}
+
+
+def source_label(path: Path) -> str:
+    """Only files mounted under /kaggle/input count as official Kaggle data."""
+    resolved = Path(path).resolve()
+    if Path("/kaggle/input") in resolved.parents:
+        return f"official_kaggle:{path}"
+    return f"local_csv_unverified:{path}"
+
+
 def main() -> None:
     t0 = time.time()
     adopt_path, paw_path = detect_kaggle_paths()
 
     if adopt_path is not None:
         adopt_df = read_competition_csv(adopt_path)
-        adopt_source = f"official_kaggle:{adopt_path}"
+        adopt_source = source_label(adopt_path)
     else:
         adopt_df = generate_synthetic_adoption_data(14993, SEED)
         adopt_source = "synthetic_petfinder_schema_local_verification"
 
     if paw_path is not None:
         paw_df = read_competition_csv(paw_path)
-        paw_source = f"official_kaggle:{paw_path}"
+        paw_source = source_label(paw_path)
     else:
         paw_df = generate_synthetic_pawpularity_data(9912, SEED + 1)
         paw_source = "synthetic_pawpularity_schema_local_verification"
@@ -1010,7 +1023,7 @@ def main() -> None:
         "=" * 72,
         "PAWYIELD AI — METRICS SUMMARY (copy the block below into submission-pack.md)",
         "=" * 72,
-        f"Data: {'OFFICIAL KAGGLE COMPETITION DATA' if official else 'SYNTHETIC LOCAL VERIFICATION DATA — NOT Kaggle results, do not paste as real metrics'}",
+        f"Data: {'OFFICIAL KAGGLE COMPETITION DATA' if official else 'LOCAL OR SYNTHETIC DATA — NOT verified Kaggle results, do not paste as real metrics'}",
         f"Adoption rows: {len(adopt_df):,} | Pawpularity rows: {len(paw_df):,}",
         f"Model 1 CV: {cv_scheme_a}",
         f"Model 2 CV: {cv_scheme_p}",
@@ -1038,7 +1051,21 @@ def main() -> None:
     lines += ["", f"Download this file: {weights_path}", "=" * 72]
     summary = "\n".join(lines)
     print(summary)
-    (out_dir / "metrics-summary.txt").write_text(summary + "\n", encoding="utf-8")
+    # Keep the summary out of app/ on local runs so it is never deployed with the site.
+    summary_dir = ML_DIR if out_dir == APP_DIR else out_dir
+    (summary_dir / "metrics-summary.txt").write_text(summary + "\n", encoding="utf-8")
+
+    ANALYSIS.update({
+        "official": official,
+        "adopt_df": adopt_df, "paw_df": paw_df,
+        "X_adopt": X_adopt, "y_adopt": y_adopt, "speed": speed_adopt,
+        "oof_adopt": {"dummy": oof_dummy, "heuristic": oof_heur, "logistic": oof_lr, "gbdt": oof_gbdt, "blend": oof_ens},
+        "X_paw": X_paw, "y_paw": y_paw,
+        "oof_paw": {"dummy": oof_p_dummy, "ridge": oof_p_ridge, "gbdt": oof_p_gbdt, "blend": oof_p_ens},
+        "subgroups": adopt_subgroups,
+        "m1_coef": m1_coef, "m2_coef": m2_coef,
+        "out_dir": summary_dir,
+    })
 
 
 if __name__ == "__main__":

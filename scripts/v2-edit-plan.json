@@ -1,0 +1,161 @@
+{
+  "fps": 30,
+  "total_frames": 4769,
+  "note": "v2 edit of the 160 s silent walkthrough. Each segment takes source frames [start, start+take) and holds the last frame for hold frames. Anchored segments are shifted so the detected on-screen event lands on the same output frame as in v2.",
+  "anchors": {
+    "lang_bm": {
+      "frame": 253,
+      "window": [
+        240,
+        300
+      ]
+    },
+    "lang_zh": {
+      "frame": 378,
+      "window": [
+        360,
+        420
+      ]
+    },
+    "lang_en": {
+      "frame": 493,
+      "window": [
+        480,
+        540
+      ]
+    },
+    "photos_6": {
+      "frame": 1157,
+      "window": [
+        1140,
+        1200
+      ]
+    }
+  },
+  "segments": [
+    {
+      "name": "1 intro",
+      "start": 0,
+      "take": 240,
+      "hold": 74
+    },
+    {
+      "name": "2 English hold",
+      "start": 240,
+      "take": 1,
+      "hold": 499
+    },
+    {
+      "name": "2 Bahasa Melayu",
+      "start": 253,
+      "take": 44,
+      "hold": 0,
+      "anchor": "lang_bm"
+    },
+    {
+      "name": "2 Chinese",
+      "start": 378,
+      "take": 21,
+      "hold": 0,
+      "anchor": "lang_zh"
+    },
+    {
+      "name": "2 English",
+      "start": 493,
+      "take": 18,
+      "hold": 0,
+      "anchor": "lang_en"
+    },
+    {
+      "name": "3 Kopi risk",
+      "start": 600,
+      "take": 360,
+      "hold": 66
+    },
+    {
+      "name": "4 age change",
+      "start": 960,
+      "take": 120,
+      "hold": 0
+    },
+    {
+      "name": "4 photo change",
+      "start": 1097,
+      "take": 83,
+      "hold": 17,
+      "anchor": "photos_6"
+    },
+    {
+      "name": "4 results",
+      "start": 1180,
+      "take": 152,
+      "hold": 0
+    },
+    {
+      "name": "5 validation",
+      "start": 1350,
+      "take": 264,
+      "hold": 0
+    },
+    {
+      "name": "6 sponsor",
+      "start": 1650,
+      "take": 300,
+      "hold": 0
+    },
+    {
+      "name": "7 guard",
+      "start": 2040,
+      "take": 240,
+      "hold": 6
+    },
+    {
+      "name": "8 certificate",
+      "start": 2280,
+      "take": 267,
+      "hold": 0
+    },
+    {
+      "name": "9 blurry photo",
+      "start": 2550,
+      "take": 273,
+      "hold": 0
+    },
+    {
+      "name": "10 own photo",
+      "start": 2850,
+      "take": 258,
+      "hold": 0
+    },
+    {
+      "name": "11 PawBoost",
+      "start": 3150,
+      "take": 276,
+      "hold": 0
+    },
+    {
+      "name": "12 optimizer",
+      "start": 3450,
+      "take": 450,
+      "hold": 33
+    },
+    {
+      "name": "13 CSV",
+      "start": 3900,
+      "take": 243,
+      "hold": 0
+    },
+    {
+      "name": "14 validation tab",
+      "start": 4200,
+      "take": 237,
+      "hold": 0
+    },
+    {
+      "name": "15 cost",
+      "start": 4560,
+      "take": 227,
+      "hold": 0
+    }
+  ]
+}

@@ -26,6 +26,18 @@ Nothing has been uploaded to YouTube. Uploading needs Sushant's approval.
 
 Public is **not** mandatory for eligibility or winning under the official rules, so the video should be uploaded as **Unlisted**. Anyone with the link, including the judges, can watch an Unlisted video, and it can be attached to the Kaggle Writeup. Switch to Public only if the organizers later say Public is required.
 
+## Files to upload
+
+| Item | File |
+| --- | --- |
+| Video | `/workspace/petfinder-media/narrated-demo/pawyield-narrated-demo-v2.mp4` (2:38.97, 1920×1080, 30 fps, H.264 + AAC) |
+| Captions (English) | `/workspace/petfinder-media/narrated-demo/pawyield-narration-v2.srt` (copy in `docs/pawyield-demo-captions.srt`) |
+| Thumbnail | `docs/youtube-thumbnail-1280x720.png` (1280×720) |
+
+Upload the clean video and add the `.srt` as English subtitles in YouTube Studio. The burned-in copy `/workspace/petfinder-media/narrated-demo/pawyield-narrated-demo-v2-burned-in.mp4` is a preview.
+
+This version still shows the synthetic-data banner. After the Kaggle weights are live, run `python3 scripts/rerecord_narrated_demo.py` and upload `/workspace/petfinder-media/narrated-demo-refresh/pawyield-narrated-demo.mp4` instead. The timing and chapters stay the same.
+
 ## Title
 
 PawYield AI: Zero-Cost Shelter Fundraising Demo | PetFinder.my AI Fur Good
@@ -33,28 +45,22 @@ PawYield AI: Zero-Cost Shelter Fundraising Demo | PetFinder.my AI Fur Good
 ## Description
 
 ```
-PawYield AI is a zero-cost, browser-only fundraising and micro-sponsorship planner built for the PetFinder.my - AI Fur Good competition on Kaggle.
+PawYield AI is a browser-only fundraising and micro-sponsorship planner for animal shelters, built for the PetFinder.my - AI Fur Good competition on Kaggle. Both machine learning models run in the browser, so inference costs $0.00 per 1,000 monthly users.
 
-In this walkthrough:
-0:00 PawYield AI overview and language switcher (English, Bahasa Melayu, 中文)
-0:20 Model 1: long-stay risk for Kopi, with urgency tier, care days and score drivers
-0:32 Live fresh inputs: change age and photo count, and the risk updates in the browser
-0:45 Input validation and Reset Demo
-0:55 Sponsor a care milestone (simulated FPX sandbox checkout)
-1:08 Integrity Guard blocks a bot-style pledge burst
-1:16 Download a digital care certificate
-1:25 Photo Appeal & PawBoost: blurry sample, photo upload, composition flags
-1:45 Simulated RM10 PawBoost pledge and shareable rescue card
-1:55 Sponsor Portfolio Optimizer and CSV action plan export
-2:20 ML validation: 5-fold cross-validation, subgroup audit and operating-cost calculator
+0:00 Overview and languages (English, Bahasa Melayu, 中文)
+0:29 Model 1: long-stay risk and the reasons behind the score
+0:44 Fresh inputs, input validation and Reset Demo
+1:05 Sponsor a care milestone, Integrity Guard and digital certificate
+1:32 Photo Appeal: ranked photo fixes and photo upload
+1:50 PawBoost rescue card and Sponsor Portfolio Optimizer
+2:15 CSV action plan, ML validation and operating cost
 
 Live demo: https://sushant7631.github.io/pawyield-ai/
 Source code (MIT): https://github.com/sushant7631/pawyield-ai
 Public Kaggle Notebook: [PLACEHOLDER — add the public notebook link after the Kaggle run]
 
-Notes: All shelter profiles and payments in the demo are simulated sandbox examples. No data is scraped from PetFinder.my.
-Model validation status: [PLACEHOLDER — after the Kaggle run, state that the models were trained and validated on the official Kaggle starter datasets, and quote only the metrics printed by the notebook. Until then the app uses weights from a documented synthetic test dataset.]
-Measured Kaggle metrics: [PLACEHOLDER — Model 1 ROC-AUC / Brier / ECE] · [PLACEHOLDER — Model 2 RMSE / MAE / R²]
+All shelter profiles are fictional and all payments are simulated sandbox examples. No data is scraped from PetFinder.my.
+Model status: [PLACEHOLDER — replace after the Kaggle run with: "The models were trained and validated on the official Kaggle starter datasets." and the metrics printed by the notebook. The current version uses weights trained on documented synthetic test data.]
 ```
 
 ## Tags
@@ -63,8 +69,11 @@ PawYield AI, PetFinder.my, AI Fur Good, Kaggle, animal shelter fundraising, pet 
 
 ## Upload checklist (for Sushant, after approval)
 
-- [ ] Real Kaggle weights deployed, and the silent walkthrough re-recorded with `node scripts/record_silent_demo`
-- [ ] Voiceover recorded by Sushant from `docs/narration-script-final.md` and merged with `bash scripts/mux_demo_video.sh`
-- [ ] Final length ≤ 3:00, captions checked against the audio
-- [ ] Visibility set to **Unlisted**
+- [x] Narration recorded by Sushant, polished and synced (v2)
+- [x] Length 2:38.97, under 3:00
+- [x] Captions checked against the audio (`pawyield-narration-qa-v2.md`)
+- [x] Thumbnail ready
+- [ ] Confirm the 1:30 caption "nothing is saved" (the script said "shipped")
+- [ ] Real Kaggle weights deployed and the walkthrough re-recorded with `python3 scripts/rerecord_narrated_demo.py`
 - [ ] Description placeholders replaced with the notebook link and the real Kaggle metrics
+- [ ] Visibility set to **Unlisted**

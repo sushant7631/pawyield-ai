@@ -1,5 +1,7 @@
 # PawYield AI — voiceover teleprompter (target 2:30, hard stop 3:00)
 
+> **Superseded on 28 December 2026:** Sushant has already recorded the narration. See `docs/narration-script-final.md` for the recorded v2 version. This file is kept for reference only.
+
 Matched to the 15-shot cue sheet in `submission-pack.md` section 2A. The cue sheet itself runs to 2:40. This teleprompter keeps the same 15 shots and the same actions, with spoken lines paced so a calm read lands at about **2:30**.
 
 **Record only after the Kaggle-trained weights are in the app.** The yellow banner should say the weights were trained on the official Kaggle starter datasets. If the banner still says the weights were trained on synthetic test data, do not record this script.
@@ -17,7 +19,7 @@ The read-through below is about 340 words. At 140 words per minute that is about
 | 5 | 0:45–0:55 | Type Age −5, show the error, click Reset Demo | If I type an impossible age, the form rejects it on the spot. Reset Demo puts the example back. |
 | 6 | 0:55–1:08 | Enter a donor name, click Sponsor RM 45 | A donor can sponsor one care milestone, such as vaccination and deworming. This checkout is a sandbox, so no money moves. |
 | 7 | 1:08–1:16 | Click Test Bot/Abuse Guard | The Integrity Guard blocks a bot-style burst, so a flood of fake pledges does not get through. |
-| 8 | 1:16–1:25 | Download Care Certificate (PNG) and open it | The donor can download a digital care certificate. It is a file, not a posted item, so nothing is shipped. |
+| 8 | 1:16–1:25 | Download Care Certificate (PNG) and open it | The donor can download a digital care certificate. It is a file, not a posted item, so nothing is saved. |
 | 9 | 1:25–1:35 | Tab 2, Test Blurry Sample | In the photo tab, a blurry sample gets a short list of photo fixes, ranked, so a rescuer can see what to change. |
 | 10 | 1:35–1:45 | Upload your own pet photo, tick the flags that apply | I can add my own photo. It stays in the browser. I tick the flags that apply, and the appeal score updates. |
 | 11 | 1:45–1:55 | Pledge RM10 (Sandbox) & Download Card | A simulated ten-ringgit PawBoost pledge unlocks a shareable rescue card for the highest-priority pet. |
@@ -37,7 +39,7 @@ Shot 15 on the cue sheet is marked 2:32–2:40. Read it earlier, from about 2:21
 5. If I type an impossible age, the form rejects it on the spot. Reset Demo puts the example back.
 6. A donor can sponsor one care milestone, such as vaccination and deworming. This checkout is a sandbox, so no money moves.
 7. The Integrity Guard blocks a bot-style burst, so a flood of fake pledges does not get through.
-8. The donor can download a digital care certificate. It is a file, not a posted item, so nothing is shipped.
+8. The donor can download a digital care certificate. It is a file, not a posted item, so nothing is saved.
 9. In the photo tab, a blurry sample gets a short list of photo fixes, ranked, so a rescuer can see what to change.
 10. I can add my own photo. It stays in the browser. I tick the flags that apply, and the appeal score updates.
 11. A simulated ten-ringgit PawBoost pledge unlocks a shareable rescue card for the highest-priority pet.

@@ -55,10 +55,10 @@ if (!fs.existsSync(PHOTO)) die("Photo for shot 10 not found: " + PHOTO);
 // ---------- Captions (cue-sheet clock, seconds). Text matches docs/narration-script-final.md. ----------
 const CAPTIONS_LIST = [
   [0.0, 4.0, "Hi, I'm Sushant, a retail planner from Sydney."],
-  [4.0, 8.0, "This is PawYield AI, a shelter fundraising planner that runs in the browser."],
-  [8.0, 12.0, "Shelters on PetFinder.my have a funding problem, not only an adoption problem."],
-  [12.0, 16.5, "Older and injured pets can stay longer, while a generic donate button\ndoesn't say which animal needs help."],
-  [16.5, 20.0, "The labels switch between English, Bahasa Melayu and Chinese."],
+  [4.0, 8.0, "This is PawYield AI, a shelter fundraising planner in the browser."],
+  [8.0, 12.0, "Shelters on PetFinder.my face a funding problem, not just adoption."],
+  [12.0, 16.5, "Older, injured pets stay longer, but donate buttons\ndon't show which animal needs help."],
+  [16.5, 20.0, "Labels switch: English, Bahasa Melayu, Chinese."],
   [20.0, 26.0, "Model 1 scores Kopi, an older injured mixed-breed dog with one photo."],
   [26.0, 32.0, "You see the long-stay risk, the urgency tier,\nthe estimated care days and the reasons behind the score."],
   [32.0, 38.5, "Watch the browser. I change Kopi's age to three, then the photo count to six."],
@@ -78,7 +78,7 @@ const CAPTIONS_LIST = [
   [115.0, 122.5, "The portfolio optimizer splits a sponsor budget and caps each pet,\nso the money isn't piled onto one animal."],
   [122.5, 130.0, "I change the budget from six hundred ringgit to one thousand,\nand the allocation updates."],
   [130.0, 140.0, "The shelter action plan downloads as a CSV,\nwith the milestone rows a shelter can actually use."],
-  [140.0, 152.0, "The validation tab shows the cross-validation and the subgroup checks\nfrom the public notebook, including the honest error notes."],
+  [140.0, 152.0, "The validation tab shows the cross-validation and the subgroup checks,\nincluding the honest error notes."],
   [152.0, 156.5, "At one thousand monthly users, the inference cost is zero."],
   [156.5, 160.0, "Thanks for watching."],
 ];
@@ -307,8 +307,8 @@ try {
   console.log("Milestone buttons:", JSON.stringify(msButtons));
   await setValue("document.getElementById('donorName')", "Demo Donor");
   await at(59.0);
-  const pick = await ev(`(() => { const bs = [...document.querySelectorAll('#milestonesList button[data-ms]')]; const i = bs.findIndex(b => /45/.test(b.textContent)); return i >= 0 ? i : -1; })()`);
-  if (pick < 0) notes.push("No RM 45 sponsor button found; clicked the first milestone instead. Buttons: " + JSON.stringify(msButtons));
+  const pick = await ev(`(() => { const bs = [...document.querySelectorAll('#milestonesList button[data-ms]')]; const i = bs.findIndex(b => b.dataset.ms === 'vaccine-deworm'); return i >= 0 ? i : -1; })()`);
+  if (pick < 0) notes.push("No vaccination & deworming milestone found; clicked the first milestone instead. Buttons: " + JSON.stringify(msButtons));
   await click(`document.querySelectorAll('#milestonesList button[data-ms]')[${Math.max(0, pick)}]`);
   await at(62.5); await scrollTo("document.getElementById('integrityStatus')"); await highlight("document.getElementById('integrityStatus')");
   console.log("Pledge status:", await ev("document.getElementById('integrityStatus').textContent.trim()"));
@@ -340,6 +340,9 @@ try {
   await ev("window.scrollTo({ top: 0, behavior: 'smooth' })");
   await at(87.5); await click("document.getElementById('btnSampleBlurry')");
   await at(89.5); await highlight("document.getElementById('photoRecsList')");
+  const recCount = await ev("document.querySelectorAll('#photoRecsList li.rec-item .num').length");
+  console.log("Photo fixes listed:", recCount);
+  if (!recCount) notes.push("Shot 9: no ranked photo fixes are listed for the blurry sample");
   await at(94.5); await highlight(null);
 
   // Shot 10 — 1:35–1:45 upload photo, tick flags
@@ -354,14 +357,24 @@ try {
   const flagIds = await ev("[...document.querySelectorAll('#flagsGrid input[data-flag]')].map(i => i.dataset.flag + ':' + (i.checked ? 1 : 0))");
   console.log("Flags after upload:", JSON.stringify(flagIds));
   const scoreBefore = await ev("document.getElementById('outPawScore').textContent");
-  const candidates = await ev(`[...document.querySelectorAll('#flagsGrid input[data-flag]')].filter(i => !i.checked).map(i => i.dataset.flag)`);
+  // Pick one unticked flag that changes the score before clicking, so the shot keeps its timing
+  // with any weights. Positive composition flags are tried first.
+  const choice = await ev(`(async () => {
+    const inf = await import('./inference.js');
+    const w = await (await fetch('./model-weights.json')).json();
+    const cols = w.model_2_pawpularity.flag_columns;
+    const boxes = [...document.querySelectorAll('#flagsGrid input[data-flag]')];
+    const flags = Object.fromEntries(boxes.map(i => [i.dataset.flag, i.checked ? 1 : 0]));
+    const score = (f) => inf.predictPawpularityFromVector(w, inf.extractPawVector(f, cols)).score.toFixed(1);
+    const base = score(flags);
+    const order = ['Subject Focus', 'Eyes', 'Face', 'Near', 'Action', 'Accessory', 'Group', 'Human', 'Collage', 'Occlusion', 'Info', 'Blur'];
+    return order.find(f => !flags[f] && score({ ...flags, [f]: 1 }) !== base) || null;
+  })()`);
   let toggled = null;
-  for (const f of candidates) {
-    const sel = `document.querySelector('#flagsGrid input[data-flag="${f}"]')`;
+  if (choice) {
+    const sel = `document.querySelector('#flagsGrid input[data-flag="${choice}"]')`;
     await click(sel);
-    const now = await ev("document.getElementById('outPawScore').textContent");
-    if (now !== scoreBefore && (await ev(`${sel}.checked`))) { toggled = f; break; }
-    if (await ev(`${sel}.checked`)) await click(sel); // undo a flag that did not change the score
+    if (await ev(`${sel}.checked`)) toggled = choice;
   }
   notes.push(toggled ? "Shot 10 ticked flag: " + toggled : "Shot 10: no unticked flag changed the appeal score");
   await at(102.0); await highlight("document.getElementById('outPawScore')?.closest('div')");

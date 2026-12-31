@@ -336,7 +336,10 @@ await test("22. .gitignore excludes CSVs, Kaggle data and secrets", () => {
 if (findChrome()) {
   const srv = createServer();
   await new Promise((r) => srv.listen(0, "127.0.0.1", r));
-  const url = "http://127.0.0.1:" + srv.address().port + "/";
+  // APP_URL lets the same browser checks run against the deployed site, e.g.
+  // APP_URL=https://sushant7631.github.io/pawyield-ai/ node tests/run_tests.mjs
+  const url = process.env.APP_URL || "http://127.0.0.1:" + srv.address().port + "/";
+  console.log("  Browser checks against " + url);
   const b = await launchChrome();
   const q = (id) => "document.getElementById(" + JSON.stringify(id) + ")";
   const text = (id) => b.evaluate(q(id) + ".textContent");
@@ -345,7 +348,7 @@ if (findChrome()) {
   const tabs = ["tabBtnPlanner", "tabBtnPhoto", "tabBtnPortfolio", "tabBtnValidation"];
   try {
     await b.viewport(1280, 900);
-    await b.goto(url);
+    await b.goto(url, 30000);
 
     await test("23. Browser: desktop layout renders all four tabs side by side", async () => {
       assert.match(await text("outRiskPct"), /^\d+\.\d%$/);
@@ -438,6 +441,19 @@ if (findChrome()) {
       }
     });
 
+    await test("30. Browser: official Kaggle weights & baseline-level Model 2 disclosure shown", async () => {
+      await setVal("langSelect", "en", "change");
+      const banner = await text("modelSourceBanner");
+      assert.match(banner, /official Kaggle/i);
+      assert.match(banner, /0\.6627/);
+      assert.match(banner, /baseline-level/i);
+      assert.doesNotMatch(banner, /synthetic test data/i);
+      await click("tabBtnPhoto");
+      const paw = await text("pawNote");
+      assert.match(paw, /does not beat the mean baseline/i);
+      assert.match(paw, /never used to rank/i);
+    });
+
     await test("29. Browser: zero console errors across the whole session", () => {
       assert.deepEqual(b.errors, []);
     });
@@ -448,5 +464,22 @@ if (findChrome()) {
 } else {
   console.log("  SKIP  browser tests (Chrome not found; set CHROME_PATH)");
 }
+
+await test("31. Weights: app/model-weights.json uses official Kaggle sources", () => {
+  assert.ok(String(weights.data_sources.adoption_model).startsWith("official_kaggle"), "adoption_model should be official_kaggle");
+  assert.ok(String(weights.data_sources.pawpularity_model).startsWith("official_kaggle"), "pawpularity_model should be official_kaggle");
+});
+
+await test("32. Disclosures: docs/disclosures.md exists and is linked from README and writeup", () => {
+  const disc = fs.readFileSync(path.join(ROOT, "docs", "disclosures.md"), "utf8");
+  assert.match(disc, /AI Use/i);
+  assert.match(disc, /Data Disclosure/i);
+  assert.match(disc, /does not beat the mean baseline/i);
+  assert.match(disc, /What Remains Unverified/i);
+  const rd = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+  const wu = fs.readFileSync(path.join(ROOT, "docs", "kaggle-writeup.md"), "utf8");
+  assert.ok(rd.includes("docs/disclosures.md"), "README.md must link docs/disclosures.md");
+  assert.ok(wu.includes("docs/disclosures.md"), "docs/kaggle-writeup.md must link docs/disclosures.md");
+});
 
 console.log(`\nALL ${passed} AUTOMATED TESTS PASSED.`);
